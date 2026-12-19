@@ -1,0 +1,476 @@
+/* Hallmark · component: conversational-desk · genre: editorial · theme: brand · states: 8 · contrast: pass · v2.0.0 */
+/* Hallmark · dismissed 70 · "Confirmed and saved my profile" prints only after adapter.onSaveProfile awaits the Supabase save_profile RPC or /api/workspace PATCH */
+.conv-desk {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  background: var(--color-paper);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
+  padding: var(--space-lg);
+  color: var(--color-ink);
+}
+
+.conv-desk-compact {
+  padding: var(--space-md);
+}
+
+.conv-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding-bottom: var(--space-sm);
+  border-bottom: 1px solid var(--color-rule);
+}
+
+.conv-flow-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: var(--space-xs);
+  scrollbar-width: thin;
+}
+
+.conv-flow-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: 44px;
+  padding: var(--space-xs) var(--space-sm);
+  border: 1px solid transparent;
+  border-radius: var(--radius-card);
+  background: transparent;
+  color: var(--color-muted);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease-out),
+    color var(--dur-micro) var(--ease-out),
+    border-color var(--dur-micro) var(--ease-out);
+}
+
+.conv-flow-tab:hover {
+  background: var(--color-paper-2);
+  color: var(--color-ink);
+}
+
+.conv-flow-tab[aria-selected="true"] {
+  background: var(--color-paper-2);
+  border-color: var(--color-rule);
+  color: var(--color-ink);
+  font-weight: 700;
+}
+
+.conv-progress-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}
+
+.conv-meter {
+  width: 96px;
+  height: 6px;
+  background: var(--color-paper-3);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+
+.conv-meter-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--color-accent);
+  transform-origin: left center;
+  transition: transform var(--dur-short) var(--ease-out);
+}
+
+.conv-log {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  max-height: 320px;
+  overflow-y: auto;
+  padding-right: var(--space-2xs);
+}
+
+.conv-desk-compact .conv-log {
+  max-height: 220px;
+}
+
+.conv-turn {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  max-width: 62ch;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .conv-turn {
+    animation: conv-arrive var(--dur-short) var(--ease-out);
+  }
+}
+
+@keyframes conv-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.conv-turn-you {
+  align-self: flex-end;
+  align-items: flex-end;
+}
+
+.conv-speaker {
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+}
+
+.conv-line {
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-card);
+  background: var(--color-paper-2);
+  color: var(--color-ink);
+  font-size: var(--text-md);
+  line-height: 1.5;
+}
+
+.conv-turn-you .conv-line {
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+
+.conv-note {
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+}
+
+.conv-stage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.conv-log + .conv-stage,
+.conv-error + .conv-stage,
+.conv-status + .conv-stage {
+  padding-top: var(--space-sm);
+  border-top: 1px solid var(--color-rule);
+}
+
+.conv-question {
+  font-family: var(--font-body);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--color-ink);
+  max-width: 58ch;
+}
+
+.conv-hint {
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+  max-width: 62ch;
+}
+
+.conv-fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.conv-legend {
+  padding: 0;
+  margin-bottom: var(--space-xs);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--color-ink-2);
+}
+
+.conv-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.conv-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: 44px;
+  padding: var(--space-xs) var(--space-md);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-pill);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease-out),
+    border-color var(--dur-micro) var(--ease-out),
+    color var(--dur-micro) var(--ease-out);
+}
+
+.conv-chip:hover {
+  background: var(--color-paper-2);
+  border-color: var(--color-muted);
+}
+
+.conv-chip:active {
+  transform: translateY(1px);
+}
+
+.conv-chip[aria-pressed="true"],
+.conv-chip-selected {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+
+.conv-field-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-sm);
+}
+
+.conv-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+}
+
+.conv-label {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--color-ink-2);
+}
+
+.conv-input,
+.conv-textarea,
+.conv-select {
+  width: 100%;
+  min-height: 48px;
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--color-muted);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: var(--text-md);
+  line-height: 1.45;
+}
+
+.conv-textarea {
+  min-height: 96px;
+  resize: vertical;
+}
+
+.conv-input:focus-visible,
+.conv-textarea:focus-visible,
+.conv-select:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.conv-input:disabled,
+.conv-textarea:disabled,
+.conv-select:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.conv-inline-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.conv-inline-bar .conv-input {
+  flex: 1 1 220px;
+}
+
+.conv-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.conv-actions-start,
+.conv-actions-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.conv-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-height: 48px;
+  padding: var(--space-sm) var(--space-lg);
+  border: 1px solid transparent;
+  border-radius: var(--radius-card);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease-out),
+    color var(--dur-micro) var(--ease-out),
+    border-color var(--dur-micro) var(--ease-out);
+}
+
+.conv-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.conv-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.conv-btn-primary {
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+
+.conv-btn-primary:hover:not(:disabled) {
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+
+.conv-btn-secondary {
+  background: transparent;
+  border-color: var(--color-muted);
+  color: var(--color-ink);
+}
+
+.conv-btn-secondary:hover:not(:disabled) {
+  background: var(--color-paper-2);
+}
+
+.conv-btn-ghost {
+  background: transparent;
+  color: var(--color-muted);
+  padding-inline: var(--space-sm);
+}
+
+.conv-btn-ghost:hover:not(:disabled) {
+  background: var(--color-paper-2);
+  color: var(--color-ink);
+}
+
+.conv-well {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: var(--space-md);
+  border-radius: var(--radius-card);
+  background: var(--color-paper-2);
+}
+
+.conv-well-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-xs);
+}
+
+.conv-error {
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-card);
+  background: var(--color-paper-2);
+  border: 1px solid var(--color-error);
+  color: var(--color-error);
+  font-size: var(--text-sm);
+}
+
+.conv-status {
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-card);
+  background: var(--color-paper-2);
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+}
+
+.conv-check {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  font-size: var(--text-sm);
+  color: var(--color-ink);
+  cursor: pointer;
+}
+
+.conv-check input[type="checkbox"],
+.conv-check input[type="radio"] {
+  width: 20px;
+  height: 20px;
+  margin: var(--space-3xs) 0 0;
+  accent-color: var(--color-accent);
+  flex-shrink: 0;
+}
+
+.conv-resource-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.conv-resource-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding-block: var(--space-sm);
+  border-bottom: 1px solid var(--color-rule);
+}
+
+.conv-upload-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (pointer: coarse) {
+  .conv-input,
+  .conv-select,
+  .conv-btn,
+  .conv-chip {
+    min-height: 48px;
+  }
+}
+
+.conv-step-help { color: var(--color-muted); font-size: var(--text-sm); margin: -4px 0 16px; line-height: 1.5; }
+.conv-choice-group { margin: 0 0 20px; }
+.conv-choice-group h3 { font-size: var(--text-sm); font-weight: 650; margin: 0 0 8px; color: var(--color-ink); }
+.conv-choice-group .conv-choices { gap: 8px; }
+.conv-choice-group .conv-chip { white-space: normal; text-align: left; line-height: 1.25; }

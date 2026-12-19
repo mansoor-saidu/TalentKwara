@@ -1,0 +1,16 @@
+node_modules
+.next
+out
+.git
+.gitignore
+.env*
+!.env.example
+data
+.impeccable
+.hallmark
+supabase
+plans
+coverage
+*.tsbuildinfo
+*.log
+.DS_Store

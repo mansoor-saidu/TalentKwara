@@ -1,0 +1,763 @@
+/* Hallmark · shape: Split Studio · genre: editorial · theme: brand · draw: 19c999 · job: sign up
+ * paper: oklch(97.2% 0.008 152) · accent: oklch(45% 0.125 156) · display: Hepta Slab · body: Geist · hero: Counter · nav: slab · footer: letter close · signature: live conversational career desk on the first screen · imagery: none
+ * axes: light/slab-serif/chromatic-green · posture: Restrained · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P5 H5 E5 S5 R4 V5 · weakest: R, cut extra hero sub-badges so the first screen holds only the five-word head, one sentence, two actions, and the live desk */
+/* Hallmark · dismissed 70 · "Confirmed and saved my profile" prints only after adapter.onSaveProfile awaits the real Supabase save_profile RPC or /api/workspace PATCH */
+/* Hallmark · dismissed 58 · the y=600 window straddles the five interactive flow tabs of the hero desk and the five tab labels of the switcher below */
+@import "tailwindcss";
+@import "./tokens.css";
+@import "./base.css" layer(base);
+
+.spin {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: tk-spin 800ms linear infinite;
+  }
+}
+
+@keyframes tk-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.tk-skip {
+  position: fixed;
+  top: var(--space-sm);
+  left: var(--space-sm);
+  z-index: var(--z-tooltip);
+  padding: var(--space-xs) var(--space-md);
+  border-radius: var(--radius-card);
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  text-decoration: none;
+  transform: translateY(-200%);
+  transition: transform var(--dur-micro) var(--ease-out);
+}
+
+.tk-skip:focus-visible {
+  transform: translateY(0);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Nav: slab                                                                  */
+/* -------------------------------------------------------------------------- */
+.tk-nav-slab {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky-nav);
+  background: var(--color-paper-2);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+}
+
+.tk-nav-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  min-height: var(--space-2xl);
+}
+
+.tk-wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-family: var(--font-outlier);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  letter-spacing: var(--tracking-display);
+  color: var(--color-ink);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.tk-wordmark-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-xs);
+  border-radius: var(--radius-card);
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+
+.tk-nav-links {
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+}
+
+.tk-nav-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: var(--space-xs);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  color: var(--color-ink-2);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color var(--dur-micro) var(--ease-out);
+}
+
+.tk-nav-link:hover {
+  color: var(--color-accent);
+}
+
+.tk-nav-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-height: 44px;
+  padding: var(--space-xs) var(--space-md);
+  border: var(--rule-hair) solid var(--color-muted);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color var(--dur-micro) var(--ease-out),
+    border-color var(--dur-micro) var(--ease-out);
+}
+
+.tk-nav-cta:hover {
+  background: var(--color-paper-3);
+  border-color: var(--color-ink);
+}
+
+.tk-nav-cta:active {
+  transform: translateY(1px);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Hero: Counter (live conversational desk as the primary counter object)     */
+/* -------------------------------------------------------------------------- */
+.tk-hero {
+  display: flex;
+  align-items: center;
+  min-height: calc(100svh - var(--space-2xl));
+  padding-block: var(--space-xl);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+}
+
+.tk-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  align-items: center;
+  gap: var(--space-2xl);
+}
+
+.tk-hero-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-lg);
+}
+
+.tk-hero-stage .conv-desk {
+  gap: var(--space-lg);
+  padding: var(--space-xl);
+}
+
+.tk-hero-stage .conv-flow-tabs {
+  flex-wrap: wrap;
+}
+
+.tk-hero-stage .conv-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-sm);
+}
+
+.tk-hero-stage .conv-choices .conv-btn {
+  width: 100%;
+  min-height: 48px;
+  justify-content: flex-start;
+  padding-inline: var(--space-md);
+  border-color: var(--color-rule);
+  background: var(--color-paper-2);
+  color: var(--color-ink);
+}
+
+.tk-hero-stage .conv-choices .conv-btn:hover:not(:disabled) {
+  background: var(--color-paper-3);
+  border-color: var(--color-ink);
+}
+
+.tk-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.tk-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-height: 48px;
+  padding: var(--space-sm) var(--space-lg);
+  border: var(--rule-hair) solid var(--color-accent);
+  border-radius: var(--radius-card);
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  font-family: var(--font-body);
+  font-size: var(--text-md);
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease-out),
+    border-color var(--dur-micro) var(--ease-out),
+    color var(--dur-micro) var(--ease-out);
+}
+
+.tk-btn-primary:hover {
+  background: var(--color-ink);
+  border-color: var(--color-ink);
+  color: var(--color-paper);
+}
+
+.tk-btn-primary:active {
+  transform: translateY(1px);
+}
+
+.tk-btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-height: 48px;
+  padding: var(--space-sm) var(--space-lg);
+  border: var(--rule-hair) solid var(--color-muted);
+  border-radius: var(--radius-card);
+  background: transparent;
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: var(--text-md);
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease-out),
+    border-color var(--dur-micro) var(--ease-out);
+}
+
+.tk-btn-outline:hover {
+  background: var(--color-paper-2);
+  border-color: var(--color-ink);
+}
+
+.tk-btn-outline:active {
+  transform: translateY(1px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tk-hero-copy {
+    animation: tk-hero-settle var(--dur-long) var(--ease-out);
+  }
+  .tk-hero-stage {
+    animation: tk-hero-settle 500ms var(--ease-out);
+  }
+}
+
+@keyframes tk-hero-settle {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Sections & varied rhythm                                                   */
+/* -------------------------------------------------------------------------- */
+.tk-section {
+  padding-block: var(--section-gap);
+}
+
+.tk-section-tight {
+  padding-block: var(--section-gap-s);
+}
+
+.tk-section-generous {
+  padding-block: var(--section-gap-l);
+}
+
+.tk-head-split {
+  display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+  align-items: end;
+  gap: var(--gap-columns);
+  margin-bottom: var(--space-2xl);
+}
+
+.tk-head-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  margin-bottom: var(--space-2xl);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Section 2: Switcher (5 conversational flows)                               */
+/* -------------------------------------------------------------------------- */
+.tk-switcher-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: var(--space-xs);
+  padding-bottom: var(--space-md);
+  margin-bottom: var(--space-xl);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+}
+
+.tk-switcher-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: 48px;
+  padding: var(--space-sm) var(--space-md);
+  border: var(--rule-hair) solid transparent;
+  border-radius: var(--radius-card);
+  background: transparent;
+  color: var(--color-muted);
+  font-family: var(--font-body);
+  font-size: var(--text-md);
+  font-weight: 400;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease-out),
+    color var(--dur-micro) var(--ease-out),
+    border-color var(--dur-micro) var(--ease-out);
+}
+
+.tk-switcher-tab:hover {
+  background: var(--color-paper-2);
+  color: var(--color-ink);
+}
+
+.tk-switcher-tab[aria-selected="true"] {
+  background: var(--color-paper-2);
+  border-color: var(--color-muted);
+  color: var(--color-ink);
+  font-weight: 700;
+}
+
+.tk-switcher-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: var(--gap-columns);
+  padding: var(--space-xl);
+  border-radius: var(--radius-card);
+  background: var(--color-paper-2);
+}
+
+.tk-switcher-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-lg);
+}
+
+.tk-switcher-copy > div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.tk-dialogue-sample {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding-left: var(--space-xl);
+  border-left: var(--rule-hair) solid var(--color-rule);
+}
+
+.tk-sample-turn {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+}
+
+.tk-sample-who {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--color-muted);
+}
+
+.tk-sample-text {
+  font-size: var(--text-md);
+  color: var(--color-ink);
+  max-width: 56ch;
+}
+
+.tk-sample-result {
+  padding-top: var(--space-md);
+  border-top: var(--rule-hair) solid var(--color-rule);
+  font-size: var(--text-sm);
+  color: var(--color-ink-2);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Section 3: Kwara Noticeboard Table (live rows from Supabase public.jobs)   */
+/* -------------------------------------------------------------------------- */
+.tk-board-wrap {
+  width: 100%;
+  border-top: var(--rule-hair) solid var(--color-ink);
+}
+
+.tk-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.tk-table th {
+  padding: var(--space-md) var(--space-sm);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--color-muted);
+  white-space: nowrap;
+}
+
+.tk-table td {
+  padding: var(--space-lg) var(--space-sm);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+  vertical-align: middle;
+  font-size: var(--text-md);
+  color: var(--color-ink);
+}
+
+.tk-table th:first-child,
+.tk-table td:first-child {
+  padding-left: 0;
+}
+
+.tk-table th:last-child,
+.tk-table td:last-child {
+  padding-right: 0;
+  text-align: right;
+}
+
+.tk-role-name {
+  font-weight: 700;
+  color: var(--color-ink);
+}
+
+.tk-role-sub {
+  display: block;
+  margin-top: var(--space-2xs);
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}
+
+.tk-badge {
+  display: inline-block;
+  padding: var(--space-2xs) var(--space-xs);
+  border-radius: var(--radius-card);
+  background: var(--color-paper-2);
+  color: var(--color-ink-2);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+
+.tk-table-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: var(--space-xs) var(--space-md);
+  border: var(--rule-hair) solid var(--color-muted);
+  border-radius: var(--radius-card);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--color-ink);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color var(--dur-micro) var(--ease-out),
+    border-color var(--dur-micro) var(--ease-out);
+}
+
+.tk-table-link:hover {
+  background: var(--color-paper-2);
+  border-color: var(--color-ink);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Section 4: Statement Band (paper change)                                   */
+/* -------------------------------------------------------------------------- */
+.tk-statement-band {
+  background: var(--color-paper-2);
+  padding-block: var(--section-gap-s);
+  border-block: var(--rule-hair) solid var(--color-rule);
+}
+
+.tk-statement-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  max-width: 864px;
+}
+
+.tk-statement-quote {
+  font-family: var(--font-display);
+  font-size: var(--text-section);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: var(--tracking-display);
+  color: var(--color-ink);
+  max-width: 26ch;
+  text-wrap: balance;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Section 5: Hairline Rows (Supabase & truthfulness architecture)            */
+/* -------------------------------------------------------------------------- */
+.tk-rows {
+  display: flex;
+  flex-direction: column;
+  border-top: var(--rule-hair) solid var(--color-rule);
+}
+
+.tk-row {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  align-items: baseline;
+  gap: var(--gap-columns);
+  padding-block: var(--space-xl);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+}
+
+.tk-row p {
+  font-size: var(--text-lead);
+  color: var(--color-ink-2);
+  max-width: 56ch;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Section 6: Closing Band & Letter-Close Footer                              */
+/* -------------------------------------------------------------------------- */
+.tk-close-band {
+  background: var(--color-ink);
+  color: var(--color-paper);
+  padding-block: var(--section-gap-s);
+}
+
+.tk-close-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xl);
+}
+
+.tk-close-band h2 {
+  color: var(--color-paper);
+}
+
+.tk-close-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.tk-btn-on-dark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: var(--space-sm) var(--space-lg);
+  border: var(--rule-hair) solid var(--color-paper);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: var(--text-md);
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color var(--dur-micro) var(--ease-out),
+    color var(--dur-micro) var(--ease-out);
+}
+
+.tk-btn-on-dark:hover {
+  background: var(--color-paper-2);
+  color: var(--color-ink);
+}
+
+.tk-btn-ghost-dark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: var(--space-sm) var(--space-lg);
+  border: var(--rule-hair) solid var(--color-paper-3);
+  border-radius: var(--radius-card);
+  background: transparent;
+  color: var(--color-paper);
+  font-family: var(--font-body);
+  font-size: var(--text-md);
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color var(--dur-micro) var(--ease-out),
+    color var(--dur-micro) var(--ease-out);
+}
+
+.tk-btn-ghost-dark:hover {
+  background: var(--color-ink-2);
+  color: var(--color-paper);
+}
+
+.tk-footer {
+  padding-block: var(--space-2xl);
+  background: var(--color-paper);
+  border-top: var(--rule-hair) solid var(--color-rule);
+}
+
+.tk-footer-letter {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: var(--gap-columns);
+  align-items: start;
+}
+
+.tk-signoff {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.tk-signoff-line {
+  font-family: var(--font-display);
+  font-size: var(--text-title);
+  font-weight: 700;
+  color: var(--color-ink);
+}
+
+.tk-colophon {
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+  max-width: 58ch;
+}
+
+.tk-footer-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-lg);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Login page layout                                                          */
+/* -------------------------------------------------------------------------- */
+.tk-login-main {
+  padding-block: var(--space-2xl);
+}
+
+.tk-login-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: var(--space-2xl);
+  align-items: start;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Responsive (< 60rem and < 40rem)                                           */
+/* -------------------------------------------------------------------------- */
+@media (max-width: 60rem) {
+  .tk-hero {
+    min-height: auto;
+    padding-block: var(--space-xl);
+  }
+
+  .tk-hero-stage .conv-desk {
+    min-height: auto;
+    padding: var(--space-md);
+  }
+
+  .tk-hero-stage .conv-choices {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tk-hero-grid,
+  .tk-head-split,
+  .tk-switcher-panel,
+  .tk-row,
+  .tk-footer-letter,
+  .tk-login-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-lg);
+  }
+
+  .tk-dialogue-sample {
+    padding-left: 0;
+    padding-top: var(--space-md);
+    border-left: 0;
+    border-top: var(--rule-hair) solid var(--color-rule);
+  }
+
+  .tk-footer-nav {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 40rem) {
+  .tk-nav-hide-mobile {
+    display: none;
+  }
+
+  .tk-nav-links {
+    gap: var(--space-xs);
+  }
+
+  .tk-nav-cta {
+    padding: var(--space-xs) var(--space-sm);
+  }
+
+  .tk-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .tk-table,
+  .tk-table tbody,
+  .tk-table tr,
+  .tk-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .tk-table tr {
+    padding-block: var(--space-md);
+    border-bottom: var(--rule-hair) solid var(--color-rule);
+  }
+
+  .tk-table td {
+    padding: var(--space-2xs) 0;
+    border-bottom: 0;
+    text-align: left;
+  }
+
+  .tk-table td:last-child {
+    padding-top: var(--space-xs);
+    text-align: left;
+  }
+}

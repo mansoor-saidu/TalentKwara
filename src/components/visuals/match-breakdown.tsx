@@ -1,0 +1,4 @@
+import type { Match } from "@/lib/matching";
+export function MatchBreakdown({ match }: { match: Match }) {
+  return <div className="match-breakdown"><div className="match-viz-summary"><strong>{match.score}/100 profile fit</strong><span>{match.matched.length} required skills evidenced · {match.missing.length} not evidenced</span></div><div className="breakdown-bars">{match.breakdown.filter(item => item.possible > 0).map(item => <div className="breakdown-bar" key={item.label}><span>{item.label}</span><div className="bar-container" role="meter" aria-label={item.label} aria-valuemin={0} aria-valuemax={item.possible} aria-valuenow={item.earned}><div className="bar" style={{ width: `${Math.max(0, Math.min(100, item.earned / item.possible * 100))}%` }} /></div><span>{item.earned}/{item.possible}</span></div>)}</div></div>;
+}
