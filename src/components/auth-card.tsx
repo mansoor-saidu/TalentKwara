@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 import { Eye, EyeOff, LoaderCircle } from "lucide-react";
+import { authCallbackUrl } from "@/lib/site";
 import { createClient } from "@/lib/supabase/client";
 import "./conversation-desk.css";
 import { PasteButton } from "./paste-button";
@@ -51,7 +52,7 @@ export function AuthCard({ onSignedIn, compact = false }: { nextPath?: string; o
         setNotice("Email verified. Opening your workspace...");
         onSignedIn?.();
       } else {
-        const { error: requestError } = await supabase.auth.signInWithOtp({ email: email.trim(), options: { shouldCreateUser: true } });
+        const { error: requestError } = await supabase.auth.signInWithOtp({ email: email.trim(), options: { shouldCreateUser: true, emailRedirectTo: authCallbackUrl } });
         if (requestError) throw requestError;
         setCodeSent(true);
         setNotice("Check your email for your one-time code.");

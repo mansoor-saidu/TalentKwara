@@ -12,7 +12,7 @@ Deploy the Next.js app on HTTPS, open it in Android Chrome, and install it. The 
 
 1. Open `ios/TalentKwara.xcodeproj` in full Xcode. It already contains the SwiftUI **TalentKwara** app and embedded **TalentKwaraShare** extension targets; `SharedJobQueue.swift` belongs to both.
 2. Select your signing team for both targets. Register unique bundle IDs based on `ng.talentkwara.career` and `ng.talentkwara.career.share`, plus an App Group. Replace `group.ng.talentkwara.career` in the source and shared entitlements with the registered group.
-3. Set the host app build setting `TALENTKWARA_BASE_URL` to the deployed HTTPS origin. It defaults to empty and shows setup guidance rather than sending data to an invented domain.
+3. Set the host app build setting `TALENTKWARA_BASE_URL` to the deployed HTTPS origin. It defaults to `https://talentkwara.mtechit.xyz`; override it if you deploy another origin.
 4. Select the **TalentKwara** scheme and an iPhone/iOS 17+ destination, then build and install. The extension is embedded by the supplied Copy Files phase and target dependency.
 5. Share a URL or plain text from Safari or a job app. The extension queues it on the device, including offline. Open TalentKwara and tap the pending job to review it. The item remains until you delete it; a network error does not remove a lead.
 6. Check Shortcuts for **Save job to TalentKwara**. App Intents register with the installed app; no shared token or iCloud Shortcut is bundled.
@@ -27,7 +27,7 @@ The extension saves locally and does not assume Apple allows an extension to for
 
 ## Android native alternative
 
-Open the supplied `android/` Gradle project in Android Studio. It includes a launcher Activity, `ACTION_SEND` intent filter, resources, application manifest, and app/root build configuration. Supply `talentkwaraBaseUrl` in `gradle.properties` (or via `-P`) with your HTTPS deployment origin. The default empty value shows setup guidance.
+Open the supplied `android/` Gradle project in Android Studio. It includes a launcher Activity, `ACTION_SEND` intent filter, resources, application manifest, and app/root build configuration. Supply `talentkwaraBaseUrl` in `gradle.properties` (or via `-P`) with your HTTPS deployment origin. The default is `https://talentkwara.mtechit.xyz`; an empty value shows setup guidance.
 
 The pinned toolchain is AGP 8.7.3, Kotlin 2.1.10, Gradle 8.9, JDK 17, Android SDK 35. This machine has Android SDK 36/36.1 and JDK 21; the pinned project needs SDK 35 and JDK 17 selected, and Gradle is not installed; no APK build is claimed. A Gradle wrapper binary was not downloaded into the repository. Use Android Studio's Gradle configuration or an installed Gradle 8.9:
 

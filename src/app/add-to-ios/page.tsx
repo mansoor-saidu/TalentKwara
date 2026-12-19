@@ -1,3 +1,4 @@
+import { siteUrl } from "@/lib/site";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { headers } from "next/headers";
@@ -21,9 +22,9 @@ export default async function AddToIosPage() {
       <header className="ios-install-intro"><Smartphone size={32} aria-hidden="true" /><h1>Your Career Desk.<br />On your iPhone.</h1><p>Add TalentKwara to your Home Screen for easy access to your CV, jobs, and next steps.</p><a href="#ios-install-title" className="ios-install-back">Show installation steps</a></header>
       <section className="ios-install-steps" aria-labelledby="ios-install-title">
         <h2 id="ios-install-title">Add to iOS</h2>
-        {localPreview && <p className="ios-install-notice">You’re viewing a local preview. Open the published HTTPS website on your iPhone to install it.</p>}
+        {localPreview && <p className="ios-install-notice">You’re viewing a local preview. Open <a href={siteUrl}>talentkwara.mtechit.xyz</a> on your iPhone to install it.</p>}
         <ol>
-          <li><span>1</span><div><h3>Open TalentKwara in Safari</h3><p>Visit the published website on your iPhone.</p></div></li>
+          <li><span>1</span><div><h3>Open TalentKwara in Safari</h3><p>Visit <a href={siteUrl}>talentkwara.mtechit.xyz</a> on your iPhone.</p></div></li>
           <li><span>2</span><div><h3>Tap Share <ArrowUpFromLine size={18} aria-hidden="true" /></h3><p>Depending on your Safari layout, open the page menu first.</p></div></li>
           <li><span>3</span><div><h3>Choose Add to Home Screen</h3><p>If it’s missing, scroll to Edit Actions and add it.</p></div></li>
           <li><span>4</span><div><h3>Keep Open as Web App on</h3><p>If shown, leave this enabled, then tap Add. Look for TalentKwara on your Home Screen.</p></div></li>

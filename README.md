@@ -1,5 +1,7 @@
 # TalentKwara
 
+Live website: **https://talentkwara.mtechit.xyz**
+
 TalentKwara helps people in Kwara turn their experience into a clear CV, find relevant job openings, and decide what to learn next.
 
 Talent is in Kwara. Opportunity should be too.
@@ -98,12 +100,21 @@ Gemini also supports structured profile extraction, suggested CV wording, and fl
 
 Next.js and React deliver the interface and server routes. Supabase provides authentication, Postgres, row-level security, private storage, Edge Functions, and Realtime for cloud accounts. A local SQLite store supports guest drafts. Node routes parse documents and generate PDFs. Cloudflare Email Sending delivers branded transactional mail when configured. Tavily and the X API support optional discovery; Lever, Ashby, and Remotive supply public job-feed data.
 
+## Production domain and environment
+
+The public origin is `https://talentkwara.mtechit.xyz`. `NEXT_PUBLIC_SITE_URL` controls the metadata base, email callback destination, and production auth redirects; it is also a Docker build argument. iOS and Android companion defaults point to the same origin. Supabase’s API URL and the verified Cloudflare email sender remain separate service settings.
+
+Use `deploy.env.example` as the production environment template and populate credentials in your hosting platform. Rebuild after changing any `NEXT_PUBLIC_` variable. Use secure cookies behind the domain’s HTTPS proxy (`COOKIE_SECURE=true`). `.env.local` remains private for local development.
+
+In **Supabase → Authentication → URL Configuration**, set **Site URL** to `https://talentkwara.mtechit.xyz` and add `https://talentkwara.mtechit.xyz/auth/callback` to **Redirect URLs**. The app now requests that callback explicitly. These hosted Auth settings must be applied in the correct Supabase account; committing an environment file does not change them remotely.
+
 ## Environment Variables
 
 Configure `.env.local` for Next.js (never commit `.env.local` or put secret keys in `NEXT_PUBLIC_` variables):
 
 | Variable | Scope | Purpose |
 | --- | --- | --- |
+| `NEXT_PUBLIC_SITE_URL` | Browser & Server | Public app origin; defaults to `https://talentkwara.mtechit.xyz` |
 | `NEXT_PUBLIC_SUPABASE_URL` | Browser & Server | Supabase project URL (`https://<ref>.supabase.co`) |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Browser & Server | Supabase publishable client key (RLS enforces row & bucket access) |
 | `GEMINI_API_KEY` | Server / Edge Secret | Structured CV parsing, bullet polish proposals, multimodal flyer/video extraction |
@@ -257,6 +268,7 @@ Next.js embeds public Supabase connection values during compilation. Pass the pu
 
 ```sh
 docker build \
+  --build-arg NEXT_PUBLIC_SITE_URL=https://talentkwara.mtechit.xyz \
   --build-arg NEXT_PUBLIC_SUPABASE_URL=https://your-project-ref.supabase.co \
   --build-arg NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_your_key_here \
   -t talentkwara .

@@ -1,3 +1,4 @@
+import { siteUrl } from "@/lib/site";
 import type { Metadata } from "next";
 import { Cormorant_Garamond, IBM_Plex_Sans, IBM_Plex_Mono } from "next/font/google";
 
@@ -11,6 +12,8 @@ const plexSans = IBM_Plex_Sans({ subsets: ["latin"], weight: ["400", "500", "600
 const plexMono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], display: "swap", variable: "--font-ibm-plex-mono" });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
+  openGraph: { type: "website", siteName: "TalentKwara", url: siteUrl },
   manifest: "/manifest.webmanifest",
   appleWebApp: { capable: true, title: "TalentKwara", statusBarStyle: "default" },
   icons: { apple: "/icon-192.png" },
