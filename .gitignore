@@ -35,14 +35,9 @@ supabase/.branches/
 supabase/.temp/
 supabase/.env*
 
-# Design & Verification Harness Caches / Ephemeral Screenshots
-.impeccable/hook.cache.json
-.impeccable/review/
-.hallmark/shots/
-.hallmark/before/
-.hallmark/before.json
-.hallmark/before.txt
-.hallmark/compare.html
+# Design & Verification Harnesses
+.impeccable/
+.hallmark/
 
 # Testing & Coverage
 coverage/
