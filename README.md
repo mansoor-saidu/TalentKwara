@@ -108,6 +108,12 @@ Use `deploy.env.example` as the production environment template and populate cre
 
 In **Supabase → Authentication → URL Configuration**, set **Site URL** to `https://talentkwara.mtechit.xyz` and add `https://talentkwara.mtechit.xyz/auth/callback` to **Redirect URLs**. The app now requests that callback explicitly. These hosted Auth settings must be applied in the correct Supabase account; committing an environment file does not change them remotely.
 
+### Dokploy
+
+Use the repository’s `Dockerfile`, build context `.`, and container port `3000`. Attach `talentkwara.mtechit.xyz` as an HTTPS domain. In the application Environment panel, merge production values from `deploy.env.example` with existing credentials; preserve any other deployed variables. Under Build Arguments, set `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_SUPABASE_URL`, and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` before rebuilding. Mount persistent storage at `/app/data` for guest drafts.
+
+For this workspace, `.env.dokploy.local` and `.env.dokploy-build-args.local` can hold the prepared runtime values and build arguments. They are ignored by Git and excluded from Docker contexts. Do not upload either file to the repository or use server secrets as build arguments. Save the environment and trigger a new deployment; source changes alone do not edit Dokploy’s stored configuration.
+
 ## Environment Variables
 
 Configure `.env.local` for Next.js (never commit `.env.local` or put secret keys in `NEXT_PUBLIC_` variables):
