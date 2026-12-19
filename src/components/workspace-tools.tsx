@@ -200,25 +200,25 @@ export function WorkspaceSettings({ ctx }: { ctx: AppContext }) {
   const [busy, setBusy] = useState(false);
   const connections = [
     {
-      name: "Supabase Postgres, RLS & Storage",
+      name: "Cloud workspace & private files",
       detail: ctx.supabaseUser
         ? `Connected as ${ctx.supabaseUser.email || ctx.supabaseUser.phone || "signed-in member"}. Profiles, leads, applications, conversations, and CV files are protected by row-level security.`
-        : "Supabase is configured. Sign in to sync your browser workspace into Postgres and private Storage buckets.",
+        : "Sign in to save your profile, applications, and private files across devices.",
       connected: Boolean(ctx.supabaseUser),
       icon: Database,
     },
     {
-      name: "Supabase Edge Functions (tk-ai & tk-discover)",
+      name: "CV and job assistance",
       detail:
         ctx.settings.ai === "local"
-          ? "Edge Functions are active with deterministic extraction. Add GEMINI_API_KEY or OPENAI_API_KEY to Edge Function secrets for richer AI parsing."
+          ? "Basic extraction is available. Connect an AI provider for more detailed CV and vacancy assistance."
           : `${ctx.settings.ai === "gemini" ? "Gemini" : "OpenAI"} powers structured CV and opportunity extraction on the server.`,
       connected: true,
       icon: PlugZap,
     },
     {
       name: "Live web discovery",
-      detail: "Find vacancy sources through Tavily via tk-discover, then import and review them.",
+      detail: "Search for vacancy sources, then import and review the details.",
       connected: ctx.settings.search,
       icon: Search,
     },
@@ -231,7 +231,7 @@ export function WorkspaceSettings({ ctx }: { ctx: AppContext }) {
     {
       name: "Recruitment images & videos",
       detail:
-        "Store flyers and videos in your private vacancy-media bucket and extract spoken/on-screen details.",
+        "Save flyers and videos privately and extract the job details for review.",
       connected: ctx.settings.video,
       icon: Video,
     },
@@ -266,13 +266,13 @@ export function WorkspaceSettings({ ctx }: { ctx: AppContext }) {
     <>
       <PageTitle
         title="Your workspace, your control."
-        description="Know what’s connected, how your information is protected by Supabase RLS, and where your data lives."
+        description="Manage your account, connected tools, and stored information."
       />
       <div className="settings-layout">
         <section className="panel">
-          <h2>Supabase & Edge connections</h2>
+          <h2>Connected services</h2>
           <p className="muted">
-            Provider secrets live in Supabase Edge Functions and server env, never in your browser.
+            Your connected tools run on the server. Private access keys stay out of your browser.
           </p>
           <div className="connections-list">
             {connections.map((c) => (
@@ -291,7 +291,7 @@ export function WorkspaceSettings({ ctx }: { ctx: AppContext }) {
             ))}
           </div>
           <Notice>
-            Hourly vacancy deadline expiry runs in Postgres via pg_cron, and live table updates stream over Supabase Realtime.
+            Listing deadlines can be checked automatically, and saved changes sync across your devices.
           </Notice>
         </section>
 
@@ -299,11 +299,11 @@ export function WorkspaceSettings({ ctx }: { ctx: AppContext }) {
           <span className="round-icon">
             <LockKeyhole size={24} />
           </span>
-          <h2>{ctx.supabaseUser ? "Your Supabase account" : "Local preview session"}</h2>
+          <h2>{ctx.supabaseUser ? "Your TalentKwara account" : "Local preview session"}</h2>
           {ctx.supabaseUser ? (
             <>
               <p>
-                Signed in as <strong>{ctx.supabaseUser.email || ctx.supabaseUser.phone}</strong>. Your profile, imported leads, applications, CV exports, and conversations are isolated to your user ID by Postgres Row-Level Security.
+                Signed in as <strong>{ctx.supabaseUser.email || ctx.supabaseUser.phone}</strong>. Your profile, saved jobs, applications, CVs, and conversations are kept private to your account.
               </p>
               <div className="button-row">
                 <Button variant="secondary" onClick={exportData}>
@@ -319,12 +319,12 @@ export function WorkspaceSettings({ ctx }: { ctx: AppContext }) {
           ) : (
             <>
               <p>
-                You are currently exploring in a browser-only preview. Sign in with your password to store your Career Desk in Supabase and recover it on any phone or computer.
+                Your current draft stays on this device. Sign in to keep your Career Desk across phones and computers.
               </p>
               <div className="button-row">
                 <Button onClick={ctx.openAuthModal}>
                   <LogIn size={16} />
-                  Sign in with Supabase
+                  Sign in to save my work
                 </Button>
                 <Button variant="secondary" onClick={exportData}>
                   <Download size={17} />

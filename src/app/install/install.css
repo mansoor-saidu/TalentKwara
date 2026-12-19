@@ -1,0 +1,50 @@
+/* Hallmark · theme: locked TalentKwara · scope: page · job: install web app on iPhone, Android, and desktop */
+.app-install { display: flex; flex-direction: column; gap: 48px; padding-block: 56px 80px; }
+.app-install-intro { max-width: 640px; }
+.app-install-intro > svg { color: var(--civic-green); margin-bottom: 20px; }
+.app-install h1 { font-family: var(--civic-display); color: var(--civic-ink); font-size: clamp(40px, 4.6vw, 64px); line-height: 1.06; letter-spacing: -.025em; text-wrap: balance; margin-bottom: 20px; }
+.app-install-intro > p { max-width: 48ch; font-size: 18px; line-height: 1.65; color: var(--civic-muted); }
+.install-prompt-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-top: 24px; }
+.install-cta { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; margin-top: 24px; padding: 12px 24px; border: 0; border-radius: 24px; background: var(--civic-green); color: var(--civic-white); font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
+.install-prompt-wrap .install-cta { margin-top: 0; }
+.install-cta:hover { background: var(--civic-deep); }
+.install-cta:active { transform: translateY(1px); }
+.install-inline-status { font-size: 14px; color: var(--civic-muted); margin: 0; }
+.app-install-notice { margin-top: 20px; padding: 16px; background: var(--civic-mist); border-radius: 12px; font-size: 14px; color: var(--civic-ink); }
+.app-install-notice a, .app-install-card a, .app-install-sharing a:not(.install-cta) { color: var(--civic-green); text-underline-offset: 4px; }
+
+.app-install-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; align-items: stretch; }
+.app-install-card { display: flex; flex-direction: column; padding: 28px; border: 1px solid var(--civic-line); border-radius: 16px; background: var(--civic-white); }
+.app-install-card-head { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; color: var(--civic-green); }
+.app-install h2 { font-family: var(--civic-display); font-size: 26px; line-height: 1.2; color: var(--civic-ink); margin: 0; }
+.app-install-card > ol { list-style: none; padding: 0; margin: 0; flex: 1; }
+.app-install-card li { display: flex; align-items: flex-start; gap: 12px; padding: 20px 0; border-top: 1px solid var(--civic-line); }
+.app-install-card li > span { display: grid; place-items: center; width: 28px; height: 28px; flex: none; border-radius: 50%; background: var(--civic-mist); color: var(--civic-green); font-size: 14px; font-weight: 600; }
+.app-install-card h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; font-family: var(--civic-body); font-size: 16px; line-height: 1.4; color: var(--civic-ink); }
+.app-install-card p, .app-install-sharing p { margin: 0; color: var(--civic-muted); font-size: 15px; line-height: 1.6; }
+.app-install-source { display: inline-flex; align-items: center; min-height: 44px; margin-top: 8px; font-size: 14px; }
+
+.app-install-sharing { padding: 32px; border: 1px solid var(--civic-line); border-radius: 16px; background: var(--civic-white); display: flex; flex-direction: column; gap: 16px; }
+.app-install-sharing > p { max-width: 72ch; }
+.app-install-shortcut-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding-top: 4px; }
+.app-install-shortcut-bar .install-cta { margin-top: 0; }
+.app-install-shortcut-box { display: flex; flex-direction: column; gap: 12px; padding: 20px; border-radius: 12px; background: var(--civic-mist); max-width: 72ch; }
+.app-install-shortcut-note { color: var(--civic-ink) !important; font-size: 15px; }
+.app-install-shortcut-box ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; color: var(--civic-ink); font-size: 14px; line-height: 1.6; }
+.app-install-handoff-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-radius: 8px; background: var(--civic-white); border: 1px solid var(--civic-line); }
+.app-install-handoff-row code { font-size: 13px; color: var(--civic-ink); overflow-wrap: anywhere; }
+.install-copy-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 8px 16px; border: 1px solid var(--civic-line); border-radius: 20px; background: var(--civic-white); color: var(--civic-ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.install-copy-btn:hover { border-color: var(--civic-green); color: var(--civic-green); }
+.app-install-footnote { font-size: 14px !important; }
+.app-install :focus-visible { outline: 3px solid var(--civic-green); outline-offset: 4px; }
+
+@media (max-width: 960px) {
+  .app-install-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .app-install { gap: 36px; padding-block: 32px 56px; }
+  .app-install-card, .app-install-sharing { padding: 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .install-cta:active { transform: none; }
+}

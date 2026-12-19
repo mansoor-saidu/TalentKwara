@@ -387,7 +387,7 @@ export function HomePage({ initialJobs, journey = null, jobsPage = false, feedSo
         <section id="post-job" className="tk-new-post"><div className="container tk-new-post-inner"><div><div className="tk-new-post-icon"><Play size={21} fill="currentColor" /></div><h2>Know about an opening?</h2><p>Add the text, link, flyer or video, then check the job details.</p></div><div className="tk-new-post-actions"><Link href="/post-job" className="tk-new-post-button">Post a job listing <ArrowUpRight size={19} /></Link><span>Some openings may need admin review before appearing publicly.</span></div></div></section>
         </>}
       </main>
-      <footer className="tk-new-footer"><div className="container"><Link href="/" className="tk-new-wordmark">Talent<span>Kwara</span></Link><p>Real experience. Better opportunities.</p><nav aria-label="Footer"><Link href="/add-to-ios">Add to iOS</Link><Link href="/app">Workspace</Link><Link href="/login">Sign in</Link></nav></div></footer>
+      <footer className="tk-new-footer"><div className="container"><Link href="/" className="tk-new-wordmark">Talent<span>Kwara</span></Link><p>Real experience. Better opportunities.</p><nav aria-label="Footer"><Link href="/install">Install app</Link><Link href="/app">Workspace</Link><Link href="/login">Sign in</Link></nav></div></footer>
     </div>
   );
 }

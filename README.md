@@ -17,6 +17,7 @@ A shop assistant who manages stock and customers already has useful experience. 
 | `/close-skill-gap` | Compare confirmed experience with a role’s requirements and find learning resources for skills that need more evidence. |
 | `/jobs` | Browse live Lever, Ashby, and Remotive listings with source attribution and original application links. |
 | `/post-job` | Submit a public job link, text, flyer, or supported video without creating an account. Review extracted details; openings can require admin review before public listing. |
+| `/install` | Install TalentKwara as a web app on iPhone, Android, or desktop, and configure the iPhone Share Sheet Shortcut handoff. (`/add-to-ios` redirects here.) |
 | `/app` | Sign in to save a cloud workspace, revisit profiles and CV exports, and track applications. |
 
 The public career journeys and job-link submission do not require signup. Tailoring and PDF download happen on the public page, including when you arrive from a live job listing. Enter a job title and its required skills if you have not chosen a listing. Saving across devices uses email verification and Supabase accounts. CV tailoring keeps the candidate’s actual experience; it does not add credentials or achievements they have not confirmed. An application note is prepared for the candidate to review and send themselves.
@@ -29,15 +30,17 @@ CV tailoring shows the relevant skills and a document preview before export. Rol
 
 Learning is three decisions: choose a role, choose one skill, then choose practice time. Each plan includes a small piece of work to make. Direct course search links are labelled separately from returned resource recommendations; they are not presented as verified courses.
 
-## Share a job from your phone
+## Install & share a job from your phone or computer
 
-**Add to iOS** in the public navigation opens `/add-to-ios`, with Safari Home Screen installation steps, the difference between web and native sharing, and expandable Xcode setup instructions. A published HTTPS address is needed on the phone; the computer’s loopback preview is not an install link. Apple web-app metadata and the Home Screen icon are configured. The native app has no TestFlight or App Store download link yet.
+**Install app** in the public navigation opens `/install` (`/add-to-ios` redirects there), covering web-app installation on **iPhone & iPad** (Safari Home Screen), **Android** (Chrome PWA install), and **desktop** (Chrome, Edge, and macOS Safari Add to Dock). Public pages no longer expose native Xcode/Gradle development instructions; developer companion setup remains in [native/README.md](native/README.md).
 
-On **Android Chrome**, an installed HTTPS TalentKwara PWA can appear in the system Share menu for job links and text. The share target opens a review draft on **Post a job**. It never automatically publishes a vacancy or submits an application. Login-walled pages can fall back to shared text.
+On **Android Chrome**, an installed HTTPS TalentKwara PWA can appear in the system Share menu for job links and text (`share_target` -> `POST /share`), opening a review draft on **Post a job**.
 
-The repository also includes an **Xcode project with an iOS SwiftUI companion, embedded Share Extension, App Group offline queue, and SaveJob App Intent**, plus an **Android Gradle project with an ACTION_SEND receiver**. Both use a configurable deployed HTTPS app origin. Native project/plist checks pass, but native binaries have not been compiled or signed in this environment: full Xcode and the Android Gradle toolchain still need setup. Native share-sheet integration requires a built and installed native app; installing the website alone does not add an iOS Share Extension. Build/signing setup and platform limits are in [native/README.md](native/README.md). No personal token is embedded in a shared Shortcut link.
+On **iPhone**, Home Screen web apps do not register a native iOS Share Extension, so `/install` documents a **zero-token Apple Share Sheet Shortcut** (and supports an optional `NEXT_PUBLIC_APPLE_SHORTCUT_URL` signed iCloud Shortcut link). The Shortcut URL-encodes the shared link or post and opens `/share?to=bookmarks&text=...` in Safari: the server stores a 10-minute `HttpOnly`, `SameSite=Lax` draft cookie and redirects to `/app?shared=1` (or `/login?next=%2Fapp%3Fshared%3D1` first if signed out), using the user’s own browser session rather than embedding anyone’s login token inside a Shortcut file. Apple requires downloadable `.shortcut` files to be signed with an Apple ID (`shortcuts sign` / iCloud link), so no unsigned `.shortcut` binary is bundled in the repository.
 
-Web endpoints: `POST /share` receives OS shares and opens a temporary review draft; `POST /api/jobs/ingest` accepts URL/text through the existing cookie-scoped importer. The latter is not an unauthenticated cross-origin API for arbitrary native bearer tokens.
+The repository also includes developer companion source under `native/` (an **Xcode project with an iOS SwiftUI companion, embedded Share Extension, App Group offline queue, and SaveJob App Intent**, plus an **Android Gradle project with an ACTION_SEND receiver**). Native project/plist checks pass, while full Xcode and Android signing remain separate release steps documented in [native/README.md](native/README.md).
+
+Web endpoints: `GET`/`POST /share` receives OS or Shortcut shares (`?to=bookmarks` routes to `/app?shared=1`, otherwise `/post-job?shared=1`) and stores a temporary review draft cookie; `POST /api/jobs/ingest` accepts URL/text through the existing cookie-scoped importer.
 
 ## Try a short demo
 

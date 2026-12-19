@@ -33,6 +33,7 @@ import {
 } from "lucide-react";
 import type { CareerTarget } from "@/lib/career-target";
 import type { LearningResponse } from "@/lib/learning";
+import type { SharedJobDraft } from "@/lib/shared-job";
 import type {
   Application,
   ConversationFlow,
@@ -168,6 +169,7 @@ export type AppContext = {
   selectJob: (job: Job | null) => void;
   targetJob: Job | null;
   setTargetJob: (job: Job | null) => void;
+  sharedDraft?: SharedJobDraft | null;
 };
 
 const initialWorkspace: Workspace = {
@@ -183,10 +185,12 @@ export function TalentWorkspace({
   initialFlow,
   initialJobId,
   liveJobs = [],
+  sharedDraft = null,
 }: {
   initialFlow?: ConversationFlow;
   initialJobId?: string;
   liveJobs?: Job[];
+  sharedDraft?: SharedJobDraft | null;
 } = {}) {
   const supabase = useMemo(() => createClient(), []);
   const authDialogRef = useRef<HTMLDialogElement | null>(null);
@@ -202,8 +206,8 @@ export function TalentWorkspace({
     video: false,
     backend: "supabase",
   });
-  const [tab, setTab] = useState<Tab>(initialFlow === "learn" ? "learn" : "guide");
-  const [activeFlow, setActiveFlow] = useState<ConversationFlow>(initialFlow || "tailor");
+  const [tab, setTab] = useState<Tab>(sharedDraft ? "import" : initialFlow === "learn" ? "learn" : "guide");
+  const [activeFlow, setActiveFlow] = useState<ConversationFlow>(sharedDraft ? "import" : initialFlow || "tailor");
   const [conversationalMode, setConversationalMode] = useState(true);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
@@ -443,6 +447,9 @@ export function TalentWorkspace({
   async function publishLead(leadId: string, opportunity: Opportunity): Promise<Job> {
     if (supabase && supabaseUser) {
       const job = await publishLeadInSupabase(supabase, leadId, opportunity);
+      if (sharedDraft) {
+        await saveApplicationToSupabase(supabase, supabaseUser.id, { jobId: job.id, status: "saved", notes: "" }).catch(() => null);
+      }
       await refreshForUser(supabaseUser);
       return job;
     }
@@ -451,6 +458,9 @@ export function TalentWorkspace({
       body: JSON.stringify({ id: leadId, opportunity }),
     });
     setWorkspace(res.workspace);
+    if (sharedDraft) {
+      await saveApplication(res.job.id, "saved").catch(() => null);
+    }
     return res.job;
   }
 
@@ -649,6 +659,7 @@ export function TalentWorkspace({
     selectJob,
     targetJob,
     setTargetJob,
+    sharedDraft,
   };
 
   const profile = workspace.profile;

@@ -11,7 +11,7 @@ const tools = [
   { href: "/get-resume", label: "Get a resume", detail: "Build a CV from your experience" },
   { href: "/close-skill-gap", label: "Close skill gap", detail: "Choose your next skill to learn" },
 ];
-const destinations = [{ href: "/", label: "Home" }, ...tools, { href: "/jobs", label: "Find jobs" }, { href: "/post-job", label: "Post a job" }, { href: "/add-to-ios", label: "Add to iOS" }];
+const destinations = [{ href: "/", label: "Home" }, ...tools, { href: "/jobs", label: "Find jobs" }, { href: "/post-job", label: "Post a job" }, { href: "/install", label: "Install app" }];
 
 export function PublicHeader({ signedIn = false }: { signedIn?: boolean }) {
   const pathname = usePathname();
@@ -33,7 +33,7 @@ export function PublicHeader({ signedIn = false }: { signedIn?: boolean }) {
       <Link href="/" aria-current={pathname === "/" ? "page" : undefined}>Home</Link>
       <details className="public-tools-menu" key={pathname}><summary className={activeTool ? "is-current" : undefined}>Your CV<ChevronDown size={15} aria-hidden="true" /></summary><div className="public-tools-panel">{tools.map(item => <Link key={item.href} href={item.href} aria-current={pathname === item.href ? "page" : undefined}><span><strong>{item.label}</strong><small>{item.detail}</small></span><ArrowUpRight size={16} aria-hidden="true" /></Link>)}</div></details>
       <Link href="/jobs" aria-current={pathname === "/jobs" ? "page" : undefined}>Find jobs</Link>
-      <Link href="/add-to-ios" aria-current={pathname === "/add-to-ios" ? "page" : undefined}>Add to iOS</Link>
+      <Link href="/install" aria-current={pathname === "/install" ? "page" : undefined}>Install app</Link>
     </nav>
     <div className="public-header-actions"><Link className="public-post-job" href="/post-job" aria-current={pathname === "/post-job" ? "page" : undefined}>Post a job<ArrowUpRight size={15} aria-hidden="true" /></Link><Link className="public-account" href={signedIn ? "/app" : "/login"}>{signedIn ? "Workspace" : "Sign in"}</Link></div>
     <details className="public-mobile-nav" key={pathname}><summary aria-label="Open navigation menu"><Menu className="header-menu-open" size={21} aria-hidden="true" /><X className="header-menu-close" size={21} aria-hidden="true" /></summary><nav aria-label="Mobile navigation">{destinations.map(item => <Link key={item.href} href={item.href} aria-current={pathname === item.href ? "page" : undefined}>{item.label}<ArrowUpRight size={16} aria-hidden="true" /></Link>)}</nav></details>

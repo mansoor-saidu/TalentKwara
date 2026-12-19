@@ -606,7 +606,7 @@ export function ConversationalDesk({
         setProfileTurns(turns);
         setStatusMsg(
           adapter.isAuthenticated
-            ? "Saved to your Supabase profile."
+            ? "Saved to your account."
             : "Saved in this browser. Sign in anytime to sync across devices.",
         );
         await persistSession("profile", turns, { step: 6, confirmed: true }, true);

@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 import "./conversation-desk.css";
 import { PasteButton } from "./paste-button";
 
-export function AuthCard({ onSignedIn, compact = false }: { nextPath?: string; onSignedIn?: () => void; compact?: boolean }) {
+export function AuthCard({ nextPath = "/app", onSignedIn, compact = false }: { nextPath?: string; onSignedIn?: () => void; compact?: boolean }) {
   const uid = useId();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -22,7 +22,7 @@ export function AuthCard({ onSignedIn, compact = false }: { nextPath?: string; o
   async function signIn(e: React.FormEvent) {
     e.preventDefault();
     const supabase = createClient();
-    if (!supabase) { setError("Supabase environment keys are not configured."); return; }
+    if (!supabase) { setError("Account sign-in is not configured yet."); return; }
     setError("");
     setNotice("");
     setBusy(true);
@@ -52,7 +52,10 @@ export function AuthCard({ onSignedIn, compact = false }: { nextPath?: string; o
         setNotice("Email verified. Opening your workspace...");
         onSignedIn?.();
       } else {
-        const { error: requestError } = await supabase.auth.signInWithOtp({ email: email.trim(), options: { shouldCreateUser: true, emailRedirectTo: authCallbackUrl } });
+        const redirectTarget = nextPath && nextPath.startsWith("/") && !nextPath.startsWith("//")
+          ? `${authCallbackUrl}?next=${encodeURIComponent(nextPath)}`
+          : authCallbackUrl;
+        const { error: requestError } = await supabase.auth.signInWithOtp({ email: email.trim(), options: { shouldCreateUser: true, emailRedirectTo: redirectTarget } });
         if (requestError) throw requestError;
         setCodeSent(true);
         setNotice("Check your email for your one-time code.");

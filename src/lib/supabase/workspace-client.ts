@@ -69,7 +69,7 @@ async function unwrapEdge<T>(
 ): Promise<T> {
   const { data, error } = await supabase.functions.invoke(fnName, { body: payload });
   if (error) {
-    let message = error.message || "The Supabase Edge Function failed.";
+    let message = error.message || "The connected service could not complete this request.";
     const ctx = (error as { context?: Response }).context;
     if (ctx && typeof ctx.json === "function") {
       try {
