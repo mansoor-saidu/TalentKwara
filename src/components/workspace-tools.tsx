@@ -53,7 +53,7 @@ export function ApplicationTracker({ ctx }: { ctx: AppContext }) {
   }
 
   if (!hasApplications) return <>
-    <PageTitle title="My applications" description="Keep the roles you choose in one place." />
+    <PageTitle title="Applications & follow-ups" description="Keep your next action beside every role." />
     <section className="tracker-start">
       <Bookmark size={26} aria-hidden="true" />
       <h2>Start with a role</h2>
@@ -66,8 +66,8 @@ export function ApplicationTracker({ ctx }: { ctx: AppContext }) {
   return (
     <>
       <PageTitle
-        title="My applications"
-        description="Track the roles you have saved."
+        title="Applications & follow-ups"
+        description="Track your stage, keep notes, and prepare your next follow-up."
         action={
           <Button variant="secondary" onClick={() => ctx.navigate("jobs")}>
             <Search size={17} />
@@ -126,7 +126,7 @@ export function ApplicationTracker({ ctx }: { ctx: AppContext }) {
                     aria-expanded={expanded === a.jobId}
                     onClick={() => setExpanded(expanded === a.jobId ? null : a.jobId)}
                   >
-                    {expanded === a.jobId ? "Close notes" : "Notes & actions"}
+                    {expanded === a.jobId ? "Close follow-up" : "Plan follow-up"}
                   </button>
                 </div>
                 {expanded === a.jobId && (
@@ -145,7 +145,7 @@ export function ApplicationTracker({ ctx }: { ctx: AppContext }) {
                         }}
                       >
                         <FileText size={16} />
-                        Prepare application in chat
+                        Prepare application note
                       </Button>
                       <Button variant="ghost" onClick={() => ctx.selectJob(job)}>
                         View opportunity
@@ -179,13 +179,13 @@ function ApplicationNotes({
   const [notes, setNotes] = useState(application.notes);
   return (
     <>
-      <Field label="Your notes">
+      <Field onPasteText={setNotes} label="Notes & next follow-up">
         <textarea
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
           rows={3}
           maxLength={5000}
-          placeholder="Application date, follow-up details or interview preparation…"
+          placeholder="What happens next? Add a follow-up date, the last conversation, or interview notes…"
         />
       </Field>
       <Button variant="secondary" busy={busy} onClick={() => save(notes)}>

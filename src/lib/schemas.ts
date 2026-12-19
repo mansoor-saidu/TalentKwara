@@ -40,6 +40,7 @@ export const opportunitySchema = z.object({
 });
 export type Opportunity = z.infer<typeof opportunitySchema>;
 export type Job = {
+  provider?: "lever" | "ashby" | "remotive";
   id: string; title: string; company: string; location: string;
   category: string; workMode: "onsite" | "hybrid" | "remote" | "unknown";
   eligibleCountries: string[]; requiredSkills: string[]; preferredSkills: string[];

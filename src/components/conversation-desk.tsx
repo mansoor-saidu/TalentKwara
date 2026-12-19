@@ -1,5 +1,6 @@
 "use client";
 
+import { PasteButton } from "./paste-button";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import {
   BookOpen,
@@ -10,12 +11,16 @@ import {
   FileText,
   Link2,
   LoaderCircle,
+  Mail,
+  Plus,
   RotateCcw,
   Send,
   Sparkles,
   Upload,
   UserRound,
+  X,
 } from "lucide-react";
+import { careerTargetJob, careerTargetSchema, type CareerTarget } from "@/lib/career-target";
 import { applicationMessage, tailorProfile } from "@/lib/cv";
 import { demoJobs, sampleProfile } from "@/lib/demo";
 import { learningShortcuts, learningSkills, type LearningResponse } from "@/lib/learning";
@@ -96,18 +101,18 @@ export type ConversationAdapter = {
   onPublishLead: (leadId: string, opportunity: Opportunity) => Promise<Job>;
   onSaveApplication: (jobId: string, status: Application["status"], notes: string) => Promise<void>;
   onFindLearning: (jobId: string, skill: string) => Promise<LearningResponse>;
-  onDownloadCv?: (jobId?: string) => Promise<void>;
+  onDownloadCv?: (jobId?: string, target?: CareerTarget) => Promise<void>;
   onPersistConversation?: (record: Omit<ConversationRecord, "id" | "updatedAt">) => Promise<void>;
   onOpenWorkspace?: (flow?: ConversationFlow, jobId?: string | null) => void;
   onRequestSignIn?: () => void;
 };
 
-const FLOW_META: { id: ConversationFlow; label: string; icon: typeof UserRound }[] = [
-  { id: "profile", label: "Build profile", icon: UserRound },
-  { id: "import", label: "Import vacancy", icon: Link2 },
-  { id: "tailor", label: "Tailor CV", icon: FileText },
-  { id: "apply", label: "Prepare application", icon: Send },
-  { id: "learn", label: "Close skill gap", icon: BookOpen },
+const FLOW_META: { id: ConversationFlow; label: string; detail: string; icon: typeof UserRound }[] = [
+  { id: "profile", label: "Build profile", detail: "Start with what you’ve done", icon: UserRound },
+  { id: "import", label: "Import vacancy", detail: "Check a job post", icon: Link2 },
+  { id: "tailor", label: "Tailor CV", detail: "Lead with relevant proof", icon: FileText },
+  { id: "apply", label: "Prepare application", detail: "Write a clear note", icon: Send },
+  { id: "learn", label: "Close skill gap", detail: "Choose what to learn", icon: BookOpen },
 ];
 
 function makeTurn(speaker: "desk" | "you", text: string, note?: string): ConversationTurn {
@@ -125,18 +130,28 @@ export function ConversationalDesk({
   initialFlow = "profile",
   compact = false,
   showFlowTabs = true,
+  onFlowChange,
+  initialImportMode = "text",
+  initialImportText = "",
+  initialImportUrl = "",
 }: {
   adapter: ConversationAdapter;
   initialFlow?: ConversationFlow;
   compact?: boolean;
   showFlowTabs?: boolean;
+  onFlowChange?: (flow: ConversationFlow) => void;
+  initialImportMode?: "text" | "url";
+  initialImportText?: string;
+  initialImportUrl?: string;
 }) {
   const uid = useId();
   const logRef = useRef<HTMLDivElement | null>(null);
+  const learningHeadingRef = useRef<HTMLHeadingElement | null>(null);
   const cvFileRef = useRef<HTMLInputElement | null>(null);
   const mediaFileRef = useRef<HTMLInputElement | null>(null);
 
   const [flow, setFlow] = useState<ConversationFlow>(initialFlow);
+  useEffect(() => { setFlow(initialFlow); }, [initialFlow]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [statusMsg, setStatusMsg] = useState("");
@@ -144,8 +159,11 @@ export function ConversationalDesk({
   // Profile conversational state
   const [draft, setDraft] = useState<Profile>(() => structuredClone(adapter.profile || emptyProfile));
   const [profileStep, setProfileStep] = useState<number>(() =>
-    adapter.profile.name ? (adapter.profile.confirmed ? 6 : 3) : 0,
+    adapter.profile.name || adapter.profile.skills.length ? 6 : 0,
   );
+  const [uploadedSource, setUploadedSource] = useState<string>("");
+  const [showAddSkillInput, setShowAddSkillInput] = useState(false);
+  const [emailBusy, setEmailBusy] = useState(false);
   const [profileTurns, setProfileTurns] = useState<ConversationTurn[]>(() => [
     makeTurn(
       "desk",
@@ -174,26 +192,31 @@ export function ConversationalDesk({
       "Bring a WhatsApp message, web link, or recruitment flyer. We extract only what is written and check every detail with you.",
     ),
   ]);
-  const [importMode, setImportMode] = useState<"text" | "url">("text");
-  const [importText, setImportText] = useState("");
-  const [importUrl, setImportUrl] = useState("");
+  const [importMode, setImportMode] = useState<"text" | "url">(initialImportMode);
+  const [importText, setImportText] = useState(initialImportText);
+  const [importUrl, setImportUrl] = useState(initialImportUrl);
   const [activeLead, setActiveLead] = useState<Lead | null>(null);
   const [leadSkillInput, setLeadSkillInput] = useState("");
   const [publishedJob, setPublishedJob] = useState<Job | null>(null);
 
   // Shared job selection for tailor / apply / learn
   const availableJobs = adapter.jobs.length ? adapter.jobs : demoJobs;
+  const [customRole, setCustomRole] = useState(adapter.profile.targetRoles[0] || "");
+  const [customSkills, setCustomSkills] = useState("");
+  const [learningChoiceStep, setLearningChoiceStep] = useState(0);
+  const targetInput = careerTargetSchema.safeParse({ role: customRole, skills: [...new Set(customSkills.split(/[,;\n]/).map(skill => skill.trim()).filter(Boolean))] });
+  const customTarget = targetInput.success ? targetInput.data : null;
   const ranked = useMemo(() => rankJobs(draft.confirmed ? draft : adapter.profile, availableJobs), [
     draft,
     adapter.profile,
     availableJobs,
   ]);
   const [selectedJobId, setSelectedJobId] = useState<string>(
-    () => adapter.targetJob?.id || availableJobs[0]?.id || "sample-social",
+    () => adapter.targetJob?.id || "__custom",
   );
   const activeJob = useMemo(
-    () => availableJobs.find((j) => j.id === selectedJobId) || availableJobs[0] || null,
-    [availableJobs, selectedJobId],
+    () => selectedJobId === "__custom" ? (customTarget ? careerTargetJob(customTarget) : null) : availableJobs.find((j) => j.id === selectedJobId) || null,
+    [availableJobs, selectedJobId, customRole, customSkills],
   );
   const activeMatch = useMemo(
     () => (activeJob ? matchJob(draft.confirmed ? draft : adapter.profile, activeJob) : null),
@@ -234,6 +257,12 @@ export function ConversationalDesk({
       "Choose an opportunity and one missing or priority skill. We will pair verified search links with a practical proof task.",
     ),
   ]);
+  const previousLearningStep = useRef(`${learnStep}:${learningChoiceStep}`);
+  useEffect(() => {
+    const next = `${learnStep}:${learningChoiceStep}`;
+    if (flow === "learn" && previousLearningStep.current !== next) learningHeadingRef.current?.focus();
+    previousLearningStep.current = next;
+  }, [learnStep, learningChoiceStep, flow]);
   const [learnSkill, setLearnSkill] = useState("");
   const [learnPace, setLearnPace] = useState("30 minutes a day");
   const [learningData, setLearningData] = useState<LearningResponse | null>(null);
@@ -281,6 +310,7 @@ export function ConversationalDesk({
     setError("");
     setStatusMsg("");
     setFlow(next);
+    onFlowChange?.(next);
   }
 
   async function persistSession(
@@ -306,6 +336,7 @@ export function ConversationalDesk({
   // -------------------------------------------------------------------------
   async function handleCvUploadOrPaste(file?: File) {
     setError("");
+    setStatusMsg("");
     setBusy(true);
     try {
       const res = await adapter.onParseProfile(file ? { file } : { text: pasteNotes });
@@ -317,6 +348,9 @@ export function ConversationalDesk({
         confirmed: false,
       };
       setDraft(merged);
+      setTruthChecked(false);
+      setUploadedSource(file ? file.name : "pasted notes");
+      setRoleInput(merged.targetRoles.join(", "));
       if (merged.experience[0]) {
         setExpTitle(merged.experience[0].title);
         setExpOrg(merged.experience[0].organization);
@@ -324,20 +358,25 @@ export function ConversationalDesk({
         setExpLines(merged.experience[0].bullets.join("\n"));
       }
       const detected = [
-        merged.name ? `name (${merged.name})` : "",
+        merged.name ? merged.name : "",
         merged.skills.length ? `${merged.skills.length} skills` : "",
-        merged.email ? "email" : "",
+        merged.experience.length
+          ? `${merged.experience.length} role${merged.experience.length === 1 ? "" : "s"}`
+          : "",
       ]
         .filter(Boolean)
-        .join(", ");
-      const nextStep = !merged.name ? 1 : !merged.city || !(merged.email || merged.phone) ? 2 : 3;
+        .join(" · ");
+      const hasExtractedContent = Boolean(
+        merged.name.trim() || merged.skills.length || merged.experience.length || merged.education.trim(),
+      );
+      const nextStep = hasExtractedContent ? 6 : 1;
       const nextTurns = [
         ...profileTurns,
-        makeTurn("you", file ? `Uploaded ${file.name}` : "Shared rough CV notes"),
+        makeTurn("you", file ? `Uploaded ${file.name}` : "Shared CV notes"),
         makeTurn(
           "desk",
           detected
-            ? `Extracted ${detected}. Let us confirm what is missing before anything goes on your CV.`
+            ? `Extracted ${detected}. Review your summary below, adjust anything needed, and confirm.`
             : "Read your text. Let us fill in your core facts one question at a time.",
           res.questions[0],
         ),
@@ -496,8 +535,16 @@ export function ConversationalDesk({
     }
 
     if (profileStep === 6) {
-      if (!draft.name.trim() || !draft.skills.length) {
-        setError("Your profile needs a name and at least one skill before confirming.");
+      if (!draft.name.trim()) {
+        setError("Enter your full name before confirming your profile.");
+        return;
+      }
+      if (!draft.skills.length) {
+        setError("Keep or add at least one skill you have actually used before confirming.");
+        return;
+      }
+      if (draft.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(draft.email.trim())) {
+        setError("Check your email format before saving.");
         return;
       }
       if (!truthChecked) {
@@ -511,6 +558,23 @@ export function ConversationalDesk({
           .map((r) => r.trim())
           .filter(Boolean)
           .slice(0, 10);
+        const bullets = expLines
+          .split("\n")
+          .map((b) => b.trim())
+          .filter(Boolean);
+        const syncedExperience =
+          expTitle.trim() || bullets.length
+            ? [
+                {
+                  id: draft.experience[0]?.id || "exp-1",
+                  title: expTitle.trim() || draft.experience[0]?.title || "Practical experience",
+                  organization: expOrg.trim(),
+                  dates: expDates.trim(),
+                  bullets,
+                },
+                ...draft.experience.slice(1),
+              ]
+            : draft.experience;
         const headline =
           draft.headline.trim() ||
           targetRoles[0] ||
@@ -520,9 +584,10 @@ export function ConversationalDesk({
           name: draft.name.trim(),
           email: draft.email.trim(),
           phone: draft.phone.trim(),
-          city: draft.city.trim(),
+          city: draft.city.trim() || "Ilorin",
           headline,
           targetRoles,
+          experience: syncedExperience,
           confirmed: true,
         };
         setDraft(finalProfile);
@@ -534,15 +599,15 @@ export function ConversationalDesk({
           makeTurn(
             "desk",
             top
-              ? `Saved. Your top current match is ${top.job.title} at ${top.job.company} (${top.score}/100 fit).`
+              ? `Profile confirmed. Your top match is ${top.job.title} at ${top.job.company} (${top.score}/100 fit).`
               : "Saved your confirmed profile.",
           ),
         ];
         setProfileTurns(turns);
         setStatusMsg(
           adapter.isAuthenticated
-            ? "Saved directly to your Supabase profile."
-            : "Saved in this browser. Sign in anytime to sync it to your Supabase account.",
+            ? "Saved to your Supabase profile."
+            : "Saved in this browser. Sign in anytime to sync across devices.",
         );
         await persistSession("profile", turns, { step: 6, confirmed: true }, true);
       } catch (e) {
@@ -779,7 +844,9 @@ export function ConversationalDesk({
     setError("");
     setBusy(true);
     try {
-      const res = await adapter.onFindLearning(activeJob.id, skillToLoad);
+      const res: LearningResponse = activeJob.id === "__target" ? {
+        skill: skillToLoad, resources: [], shortcuts: learningShortcuts(skillToLoad), mode: "shortcuts", notices: ["These are search links, not individually verified course recommendations."], searchedAt: null,
+      } : await adapter.onFindLearning(activeJob.id, skillToLoad);
       setLearningData(res);
       const turns = [
         ...learnTurns,
@@ -821,47 +888,78 @@ export function ConversationalDesk({
     [currentProfile, activeJob],
   );
 
+  function targetChooser(kind: "tailor" | "learn") {
+    return <div className="conv-role-chooser">
+      <div className="conv-field"><label className="conv-label" htmlFor={`${uid}-${kind}-job`}>Role to work towards</label>
+        <select id={`${uid}-${kind}-job`} className="conv-select" value={selectedJobId} onChange={event => { setSelectedJobId(event.target.value); setLearnSkill(""); adapter.onSelectTargetJob?.(availableJobs.find(job => job.id === event.target.value) || null); }}>
+          <option value="__custom">Enter a role or job requirements</option>
+          {availableJobs.some(job => !job.isDemo) && <optgroup label="Available jobs">{availableJobs.filter(job => !job.isDemo).map(job => <option key={job.id} value={job.id}>{job.title} — {job.company}</option>)}</optgroup>}
+          {availableJobs.some(job => job.isDemo) && <optgroup label="Sample roles — practice only">{availableJobs.filter(job => job.isDemo).map(job => <option key={job.id} value={job.id}>{job.title} (sample)</option>)}</optgroup>}
+        </select>
+      </div>
+      {selectedJobId === "__custom" && <>
+        <div className="conv-field"><label className="conv-label" htmlFor={`${uid}-${kind}-role`}>Job title</label><input id={`${uid}-${kind}-role`} className="conv-input" value={customRole} maxLength={200} onChange={event => setCustomRole(event.target.value)} placeholder="e.g. Customer support assistant" /></div>
+        <div className="conv-field"><div className="tk-field-heading"><label className="conv-label" htmlFor={`${uid}-${kind}-requirements`}>Skills the role asks for</label><PasteButton label="role requirements" onPaste={setCustomSkills} /></div><textarea id={`${uid}-${kind}-requirements`} className="conv-textarea" value={customSkills} maxLength={6000} rows={3} onChange={event => setCustomSkills(event.target.value)} placeholder="Customer service, Excel, communication" /><small>Separate skills with commas or new lines. These are role requirements, not claims about you.</small></div>
+      </>}
+      {selectedJobId !== "__custom" && activeJob && ![...activeJob.requiredSkills, ...activeJob.preferredSkills].length && <div className="conv-profile-needed"><p>This listing has no structured skill list. Add the requirements from the original post to make the comparison useful.</p><button type="button" className="conv-btn conv-btn-secondary" onClick={() => { setCustomRole(activeJob.title); setCustomSkills(""); setSelectedJobId("__custom"); }}>Add role requirements</button></div>}
+    </div>;
+  }
+
   return (
     <div className={`conv-desk ${compact ? "conv-desk-compact" : ""}`}>
       <div className="conv-header">
         {showFlowTabs ? (
-          <div className="conv-flow-tabs" role="tablist" aria-label="Conversational career flows">
+          <div className="conv-flow-tabs" role="tablist" aria-label="Conversational career flows" aria-orientation="vertical">
             {FLOW_META.map((item) => {
               const Icon = item.icon;
               const selected = flow === item.id;
               return (
                 <button
                   key={item.id}
+                  id={`${uid}-tab-${item.id}`}
                   type="button"
                   role="tab"
                   aria-selected={selected}
+                  aria-controls={`${uid}-panel`}
+                  tabIndex={selected ? 0 : -1}
                   className="conv-flow-tab"
                   onClick={() => switchFlow(item.id)}
+                  onKeyDown={(event) => {
+                    if (!["ArrowDown", "ArrowRight", "ArrowUp", "ArrowLeft", "Home", "End"].includes(event.key)) return;
+                    event.preventDefault();
+                    const index = FLOW_META.findIndex((flowItem) => flowItem.id === item.id);
+                    const nextIndex = event.key === "Home" ? 0 : event.key === "End" ? FLOW_META.length - 1 : (index + (["ArrowDown", "ArrowRight"].includes(event.key) ? 1 : -1) + FLOW_META.length) % FLOW_META.length;
+                    const next = FLOW_META[nextIndex].id;
+                    switchFlow(next);
+                    document.getElementById(`${uid}-tab-${next}`)?.focus();
+                  }}
                 >
                   <Icon size={16} aria-hidden="true" />
-                  <span>{item.label}</span>
+                  <span><strong>{item.label}</strong><small>{item.detail}</small></span>
                 </button>
               );
             })}
           </div>
         ) : (
           <div className="conv-progress-meta">
-            <span>Guided intake</span>
+            <span>{flow === "import" ? "Source review" : "Guided intake"}</span>
           </div>
         )}
 
-        <div className="conv-progress-meta">
-          <span className="num">{profileProgress}% ready</span>
+        {flow === "profile" && <div className="conv-progress-meta">
+          <span className="num">Profile details: {profileProgress}%</span>
           <span className="conv-meter" aria-hidden="true">
             <span
               className="conv-meter-fill"
               style={{ transform: `scaleX(${Math.max(0.06, profileProgress / 100)})` }}
             />
           </span>
-        </div>
+        </div>}
       </div>
 
-      {activeTurns.length > 0 && (
+      <div className="conv-content" role={showFlowTabs ? "tabpanel" : undefined} id={showFlowTabs ? `${uid}-panel` : undefined} aria-labelledby={showFlowTabs ? `${uid}-tab-${flow}` : undefined}>
+      {activeTurns.length > 1 && !(flow === "profile" && profileStep === 6) && (
+        <details className="conv-history"><summary>Conversation history ({activeTurns.length} messages)</summary>
         <div
           ref={logRef}
           className="conv-log"
@@ -879,7 +977,7 @@ export function ConversationalDesk({
               {turn.note && <span className="conv-note">{turn.note}</span>}
             </div>
           ))}
-        </div>
+        </div></details>
       )}
 
       {error && (
@@ -897,24 +995,26 @@ export function ConversationalDesk({
         {/* =============================================================== */}
         {/* FLOW 1: PROFILE / CV INTAKE                                     */}
         {/* =============================================================== */}
+        {flow === "profile" && (
+          <input
+            ref={cvFileRef}
+            id={`${uid}-cv-upload`}
+            type="file"
+            accept=".pdf,.docx,.txt"
+            tabIndex={-1}
+            aria-hidden="true"
+            hidden
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              if (f) void handleCvUploadOrPaste(f);
+              e.currentTarget.value = "";
+            }}
+          />
+        )}
         {flow === "profile" && profileStep === 0 && (
           <fieldset className="conv-fieldset">
             <legend className="conv-question">How would you like to begin your CV?</legend>
-            <input
-              ref={cvFileRef}
-              id={`${uid}-cv-upload`}
-              type="file"
-              accept=".pdf,.docx,.txt"
-              tabIndex={-1}
-              aria-hidden="true"
-              hidden
-              onChange={(e) => {
-                const f = e.target.files?.[0];
-                if (f) void handleCvUploadOrPaste(f);
-                e.currentTarget.value = "";
-              }}
-            />
-            <div className="conv-choices">
+            <div className="conv-choices conv-starter-choices">
               <button
                 type="button"
                 className={`conv-btn ${compact ? "conv-btn-secondary" : "conv-btn-primary"}`}
@@ -964,9 +1064,9 @@ export function ConversationalDesk({
 
             {showPasteBox && (
               <div className="conv-field">
-                <label className="conv-label" htmlFor={`${uid}-paste-cv`}>
+                <div className="tk-field-heading"><label className="conv-label" htmlFor={`${uid}-paste-cv`}>
                   Paste your existing CV text or a short bio
-                </label>
+                </label><PasteButton label="paste cv" onPaste={text => { setPasteNotes(text); }} /></div>
                 <textarea
                   id={`${uid}-paste-cv`}
                   name="cv_notes"
@@ -1264,9 +1364,9 @@ export function ConversationalDesk({
               </div>
             </div>
             <div className="conv-field">
-              <label className="conv-label" htmlFor={`${uid}-exp-lines`}>
+              <div className="tk-field-heading"><label className="conv-label" htmlFor={`${uid}-exp-lines`}>
                 What did you actually do? (one activity per line, no guessed numbers)
-              </label>
+              </label><PasteButton label="exp lines" onPaste={text => { setExpLines(text); }} /></div>
               <textarea
                 id={`${uid}-exp-lines`}
                 name="exp_bullets"
@@ -1361,42 +1461,340 @@ export function ConversationalDesk({
 
         {flow === "profile" && profileStep === 6 && (
           <div className="conv-stage">
-            <div className="conv-well">
-              <div className="conv-well-row">
-                <strong>{draft.name || "Candidate draft"}</strong>
-                <span>{draft.city || "Kwara"}</span>
+            <div className="conv-dossier">
+              <div className="conv-dossier-head">
+                <div className="conv-dossier-identity">
+                  <div className="conv-dossier-title-row">
+                    <strong className="conv-dossier-name">
+                      {draft.name.trim() || "Add your full name below"}
+                    </strong>
+                    <span className="conv-dossier-badge">
+                      {draft.confirmed
+                        ? "Confirmed"
+                        : uploadedSource
+                          ? `From ${uploadedSource.slice(0, 24)}`
+                          : "Draft summary"}
+                    </span>
+                  </div>
+                  <span className="conv-dossier-meta">
+                    {[
+                      draft.headline.trim(),
+                      [draft.city.trim(), draft.state.trim()].filter(Boolean).join(", "),
+                      draft.email.trim() || draft.phone.trim(),
+                    ]
+                      .filter(Boolean)
+                      .join(" · ") || "Kwara State"}
+                  </span>
+                </div>
               </div>
-              <p className="conv-hint">
-                Skills ({draft.skills.length}): {draft.skills.join(", ") || "None yet"}
-              </p>
+
+              {(!draft.name.trim() ||
+                !draft.city.trim() ||
+                (!draft.email.trim() && !draft.phone.trim())) && (
+                <div className="conv-field-row">
+                  {!draft.name.trim() && (
+                    <div className="conv-field">
+                      <label className="conv-label" htmlFor={`${uid}-dossier-name`}>
+                        Full name
+                      </label>
+                      <input
+                        id={`${uid}-dossier-name`}
+                        type="text"
+                        autoComplete="name"
+                        className="conv-input"
+                        value={draft.name}
+                        onChange={(e) => {
+                          setError("");
+                          setDraft((d) => ({ ...d, name: e.target.value, confirmed: false }));
+                        }}
+                        placeholder="e.g. Amina Yusuf"
+                      />
+                    </div>
+                  )}
+                  {!draft.city.trim() && (
+                    <div className="conv-field">
+                      <label className="conv-label" htmlFor={`${uid}-dossier-city`}>
+                        Town or city
+                      </label>
+                      <input
+                        id={`${uid}-dossier-city`}
+                        type="text"
+                        autoComplete="address-level2"
+                        className="conv-input"
+                        value={draft.city}
+                        onChange={(e) => {
+                          setError("");
+                          setDraft((d) => ({ ...d, city: e.target.value, confirmed: false }));
+                        }}
+                        placeholder="Ilorin"
+                      />
+                    </div>
+                  )}
+                  {!draft.email.trim() && !draft.phone.trim() && (
+                    <div className="conv-field">
+                      <label className="conv-label" htmlFor={`${uid}-dossier-contact`}>
+                        Email address
+                      </label>
+                      <input
+                        id={`${uid}-dossier-contact`}
+                        type="email"
+                        autoComplete="email"
+                        className="conv-input"
+                        value={draft.email}
+                        onChange={(e) => {
+                          setError("");
+                          setDraft((d) => ({ ...d, email: e.target.value, confirmed: false }));
+                        }}
+                        placeholder="you@example.com"
+                      />
+                    </div>
+                  )}
+                </div>
+              )}
+
+              <div className="conv-dossier-section">
+                <span className="conv-dossier-title">
+                  Extracted skills ({draft.skills.length})
+                </span>
+                <div className="conv-pill-list">
+                  {draft.skills.map((skill) => (
+                    <button
+                      key={skill}
+                      type="button"
+                      className="conv-pill"
+                      aria-label={`Remove ${skill}`}
+                      onClick={() => {
+                        setDraft((d) => ({
+                          ...d,
+                          skills: d.skills.filter((s) => s !== skill),
+                          confirmed: false,
+                        }));
+                        setTruthChecked(false);
+                      }}
+                    >
+                      <span>{skill}</span>
+                      <X size={14} aria-hidden="true" />
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    className="conv-pill"
+                    onClick={() => setShowAddSkillInput((v) => !v)}
+                  >
+                    <Plus size={14} aria-hidden="true" />
+                    <span>Add skill</span>
+                  </button>
+                </div>
+                {showAddSkillInput && (
+                  <div className="conv-inline-bar">
+                    <label className="visually-hidden" htmlFor={`${uid}-dossier-skill`}>
+                      Add another skill
+                    </label>
+                    <input
+                      id={`${uid}-dossier-skill`}
+                      type="text"
+                      className="conv-input"
+                      value={customSkill}
+                      onChange={(e) => setCustomSkill(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" && !e.nativeEvent.isComposing) {
+                          e.preventDefault();
+                          const v = customSkill.trim();
+                          if (v && !draft.skills.some((s) => canonical(s) === canonical(v))) {
+                            setDraft((d) => ({ ...d, skills: [...d.skills, v], confirmed: false }));
+                            setTruthChecked(false);
+                          }
+                          setCustomSkill("");
+                          setShowAddSkillInput(false);
+                        }
+                      }}
+                      placeholder="e.g. Microsoft Excel, Canva, Bookkeeping"
+                    />
+                    <button
+                      type="button"
+                      className="conv-btn conv-btn-secondary"
+                      onClick={() => {
+                        const v = customSkill.trim();
+                        if (v && !draft.skills.some((s) => canonical(s) === canonical(v))) {
+                          setDraft((d) => ({ ...d, skills: [...d.skills, v], confirmed: false }));
+                          setTruthChecked(false);
+                        }
+                        setCustomSkill("");
+                        setShowAddSkillInput(false);
+                      }}
+                    >
+                      <span>Add</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              <div className="conv-digest-grid">
+                <div className="conv-digest-item">
+                  <strong>
+                    {expTitle.trim() ||
+                      draft.experience[0]?.title ||
+                      "No work history listed yet"}
+                  </strong>
+                  <span>
+                    {expOrg.trim() || draft.experience[0]?.organization
+                      ? `${expOrg.trim() || draft.experience[0]?.organization}${
+                          draft.experience.length > 1
+                            ? ` · +${draft.experience.length - 1} more`
+                            : ""
+                        }`
+                      : "Open below to add informal, SIWES, or formal work"}
+                  </span>
+                </div>
+                <div className="conv-digest-item">
+                  <strong>{draft.education.trim() || "Education not listed yet"}</strong>
+                  <span>
+                    {draft.nysc !== "unknown"
+                      ? `NYSC: ${draft.nysc.replace("_", " ")}`
+                      : "Target roles & education editable below"}
+                  </span>
+                </div>
+              </div>
+
+              <details className="conv-details">
+                <summary>Edit experience, education, or target roles</summary>
+                <div className="conv-details-body">
+                  <div className="conv-field-row">
+                    <div className="conv-field">
+                      <label className="conv-label" htmlFor={`${uid}-rev-exp-title`}>
+                        Latest role or activity
+                      </label>
+                      <input
+                        id={`${uid}-rev-exp-title`}
+                        type="text"
+                        className="conv-input"
+                        value={expTitle}
+                        onChange={(e) => {
+                          setExpTitle(e.target.value);
+                          setDraft((d) => ({ ...d, confirmed: false }));
+                        }}
+                        placeholder="e.g. Retail assistant"
+                      />
+                    </div>
+                    <div className="conv-field">
+                      <label className="conv-label" htmlFor={`${uid}-rev-exp-org`}>
+                        Organization or context
+                      </label>
+                      <input
+                        id={`${uid}-rev-exp-org`}
+                        type="text"
+                        className="conv-input"
+                        value={expOrg}
+                        onChange={(e) => {
+                          setExpOrg(e.target.value);
+                          setDraft((d) => ({ ...d, confirmed: false }));
+                        }}
+                        placeholder="e.g. Family store, Ilorin"
+                      />
+                    </div>
+                  </div>
+                  <div className="conv-field">
+                    <div className="tk-field-heading"><label className="conv-label" htmlFor={`${uid}-rev-exp-lines`}>
+                      Key activities (one per line)
+                    </label><PasteButton label="rev exp lines" onPaste={text => { setExpLines(text); setDraft(d => ({ ...d, confirmed: false })); }} /></div>
+                    <textarea
+                      id={`${uid}-rev-exp-lines`}
+                      className="conv-textarea"
+                      value={expLines}
+                      onChange={(e) => {
+                        setExpLines(e.target.value);
+                        setDraft((d) => ({ ...d, confirmed: false }));
+                      }}
+                    />
+                  </div>
+                  <div className="conv-field-row">
+                    <div className="conv-field">
+                      <label className="conv-label" htmlFor={`${uid}-rev-edu`}>
+                        Education or training
+                      </label>
+                      <input
+                        id={`${uid}-rev-edu`}
+                        type="text"
+                        className="conv-input"
+                        value={draft.education}
+                        onChange={(e) =>
+                          setDraft((d) => ({ ...d, education: e.target.value, confirmed: false }))
+                        }
+                      />
+                    </div>
+                    <div className="conv-field">
+                      <label className="conv-label" htmlFor={`${uid}-target-roles`}>
+                        Target roles (comma-separated)
+                      </label>
+                      <input
+                        id={`${uid}-target-roles`}
+                        name="target_roles"
+                        type="text"
+                        className="conv-input"
+                        value={roleInput}
+                        onChange={(e) => {
+                          setRoleInput(e.target.value);
+                          setDraft((d) => ({ ...d, confirmed: false }));
+                        }}
+                        placeholder="e.g. Customer support, Admin assistant"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </details>
             </div>
 
-            <div className="conv-field">
-              <label className="conv-label" htmlFor={`${uid}-target-roles`}>
-                Target roles (comma-separated)
+            {draft.confirmed && ranked[0] && (
+              <div className="conv-match-banner">
+                <div>
+                  <strong>
+                    Top match: {ranked[0].job.title} at {ranked[0].job.company}
+                  </strong>
+                  <p className="conv-hint">
+                    {ranked[0].matched.length} skills evidenced in your CV
+                  </p>
+                </div>
+                {adapter.mode === "home" && adapter.onOpenWorkspace ? (
+                  <button
+                    type="button"
+                    className="conv-btn conv-btn-primary"
+                    onClick={() => switchFlow("tailor")}
+                  >
+                    <BriefcaseBusiness size={16} aria-hidden="true" />
+                    <span>Tailor my CV</span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className="conv-btn conv-btn-primary"
+                    onClick={() => {
+                      setSelectedJobId(ranked[0].job.id);
+                      adapter.onSelectTargetJob?.(ranked[0].job);
+                      switchFlow("tailor");
+                    }}
+                  >
+                    <span>Tailor CV to match</span>
+                  </button>
+                )}
+              </div>
+            )}
+
+            {!draft.confirmed && (
+              <label className="conv-check">
+                <input
+                  type="checkbox"
+                  name="confirm_truth"
+                  checked={truthChecked}
+                  onChange={(e) => {
+                    setError("");
+                    setTruthChecked(e.target.checked);
+                  }}
+                />
+                <span>
+                  I confirm these facts reflect real skills and activities I have actually performed.
+                </span>
               </label>
-              <input
-                id={`${uid}-target-roles`}
-                name="target_roles"
-                type="text"
-                className="conv-input"
-                value={roleInput}
-                onChange={(e) => setRoleInput(e.target.value)}
-                placeholder="e.g. Customer support associate, Administrative assistant"
-              />
-            </div>
-
-            <label className="conv-check">
-              <input
-                type="checkbox"
-                name="confirm_truth"
-                checked={truthChecked}
-                onChange={(e) => setTruthChecked(e.target.checked)}
-              />
-              <span>
-                I confirm these facts reflect real skills and activities I have actually performed.
-              </span>
-            </label>
+            )}
 
             <div className="conv-actions">
               <div className="conv-actions-start">
@@ -1406,37 +1804,95 @@ export function ConversationalDesk({
                   onClick={() => setProfileStep(1)}
                 >
                   <RotateCcw size={15} aria-hidden="true" />
-                  <span>Edit answers</span>
+                  <span>Step-by-step edit</span>
+                </button>
+                <button
+                  type="button"
+                  className="conv-btn conv-btn-ghost"
+                  disabled={busy}
+                  onClick={() => cvFileRef.current?.click()}
+                >
+                  <Upload size={15} aria-hidden="true" />
+                  <span>Replace CV</span>
                 </button>
               </div>
               <div className="conv-actions-end">
-                <button
-                  type="button"
-                  className="conv-btn conv-btn-primary"
-                  disabled={busy}
-                  onClick={() => void submitProfileStep()}
-                >
-                  {busy && <LoaderCircle size={16} className="spin" aria-hidden="true" />}
-                  <span>Save confirmed profile</span>
-                </button>
-                {draft.confirmed && adapter.mode === "home" && adapter.onOpenWorkspace && (
+                {!draft.confirmed ? (
                   <button
                     type="button"
-                    className="conv-btn conv-btn-secondary"
-                    onClick={() => adapter.onOpenWorkspace?.("tailor", ranked[0]?.job.id || null)}
+                    className="conv-btn conv-btn-primary"
+                    disabled={busy}
+                    onClick={() => void submitProfileStep()}
                   >
-                    <BriefcaseBusiness size={16} aria-hidden="true" />
-                    <span>Open my matches in workspace</span>
+                    {busy && <LoaderCircle size={16} className="spin" aria-hidden="true" />}
+                    <span>Confirm & save profile</span>
                   </button>
-                )}
-                {draft.confirmed && adapter.mode === "workspace" && (
-                  <button
-                    type="button"
-                    className="conv-btn conv-btn-secondary"
-                    onClick={() => switchFlow("tailor")}
-                  >
-                    <span>Tailor CV to top match</span>
-                  </button>
+                ) : (
+                  <>
+                    {adapter.onDownloadCv && (
+                      <button
+                        type="button"
+                        className="conv-btn conv-btn-secondary"
+                        disabled={busy}
+                        onClick={async () => {
+                          setBusy(true);
+                          setError("");
+                          try {
+                            await adapter.onDownloadCv?.(ranked[0]?.job.id);
+                            setStatusMsg("Downloaded your A4 PDF CV.");
+                          } catch (e) {
+                            setError((e as Error).message);
+                          } finally {
+                            setBusy(false);
+                          }
+                        }}
+                      >
+                        <Download size={16} aria-hidden="true" />
+                        <span>Download PDF</span>
+                      </button>
+                    )}
+                    {(draft.email.trim() || adapter.userEmail) && (
+                      <button
+                        type="button"
+                        className="conv-btn conv-btn-secondary"
+                        disabled={emailBusy}
+                        onClick={async () => {
+                          setEmailBusy(true);
+                          setError("");
+                          setStatusMsg("");
+                          try {
+                            const res = await fetch("/api/email", {
+                              method: "POST",
+                              headers: { "Content-Type": "application/json" },
+                              body: JSON.stringify({
+                                kind: "cv_ready",
+                                jobId: ranked[0]?.job.id,
+                                attachCv: true,
+                              }),
+                            });
+                            const body = (await res.json()) as {
+                              ok?: boolean;
+                              to?: string;
+                              error?: string;
+                            };
+                            if (!res.ok) throw new Error(body.error || "Could not send email.");
+                            setStatusMsg(`Emailed your PDF CV to ${body.to}.`);
+                          } catch (e) {
+                            setError((e as Error).message);
+                          } finally {
+                            setEmailBusy(false);
+                          }
+                        }}
+                      >
+                        {emailBusy ? (
+                          <LoaderCircle size={16} className="spin" aria-hidden="true" />
+                        ) : (
+                          <Mail size={16} aria-hidden="true" />
+                        )}
+                        <span>Email CV</span>
+                      </button>
+                    )}
+                  </>
                 )}
               </div>
             </div>
@@ -1470,7 +1926,7 @@ export function ConversationalDesk({
                 aria-pressed={importMode === "text"}
                 onClick={() => setImportMode("text")}
               >
-                <span>Paste WhatsApp or social text</span>
+                <span>Paste job text</span>
               </button>
               <button
                 type="button"
@@ -1478,7 +1934,7 @@ export function ConversationalDesk({
                 aria-pressed={importMode === "url"}
                 onClick={() => setImportMode("url")}
               >
-                <span>Public HTTPS link</span>
+                <span>Job link</span>
               </button>
               <button
                 type="button"
@@ -1497,15 +1953,15 @@ export function ConversationalDesk({
                   void handleImportSource(undefined, SAMPLE_WHATSAPP_POST);
                 }}
               >
-                <span>Try sample WhatsApp post</span>
+                <span>Try sample post</span>
               </button>
             </div>
 
             {importMode === "text" ? (
               <div className="conv-field">
-                <label className="conv-label" htmlFor={`${uid}-vacancy-text`}>
+                <div className="tk-field-heading"><label className="conv-label" htmlFor={`${uid}-vacancy-text`}>
                   Vacancy announcement text
-                </label>
+                </label><PasteButton label="vacancy text" onPaste={text => { setImportText(text); }} /></div>
                 <textarea
                   id={`${uid}-vacancy-text`}
                   name="vacancy_text"
@@ -1517,9 +1973,9 @@ export function ConversationalDesk({
               </div>
             ) : (
               <div className="conv-field">
-                <label className="conv-label" htmlFor={`${uid}-vacancy-url`}>
+                <div className="tk-field-heading"><label className="conv-label" htmlFor={`${uid}-vacancy-url`}>
                   Public listing URL (https://)
-                </label>
+                </label><PasteButton label="vacancy url" onPaste={text => { setImportUrl(text); }} /></div>
                 <input
                   id={`${uid}-vacancy-url`}
                   name="vacancy_url"
@@ -1538,7 +1994,7 @@ export function ConversationalDesk({
 
             <div className="conv-actions">
               <span className="conv-hint">
-                Unverified leads never auto-publish without your check.
+                Check the job details before saving. Some openings may need admin review before appearing publicly.
               </span>
               <button
                 type="button"
@@ -1788,44 +2244,26 @@ export function ConversationalDesk({
         {/* =============================================================== */}
         {flow === "tailor" && tailorStep === 0 && (
           <div className="conv-stage">
-            <p className="conv-question">Which opportunity are we tailoring your CV for?</p>
-            <div className="conv-field">
-              <label className="conv-label" htmlFor={`${uid}-tailor-job`}>
-                Target opportunity
-              </label>
-              <select
-                id={`${uid}-tailor-job`}
-                className="conv-select"
-                value={selectedJobId}
-                onChange={(e) => {
-                  setSelectedJobId(e.target.value);
-                  const found = availableJobs.find((j) => j.id === e.target.value) || null;
-                  adapter.onSelectTargetJob?.(found);
-                }}
-              >
-                {ranked.map((m) => (
-                  <option key={m.job.id} value={m.job.id}>
-                    {m.job.title} ({m.job.company}){m.job.isDemo ? " [sample]" : ""} : {m.score}/100 fit
-                  </option>
-                ))}
-              </select>
-            </div>
-            {activeJob && activeMatch && (
+            <h2 className="conv-question">What role do you want this CV to open?</h2>
+            {!currentProfile.confirmed && <div className="conv-profile-needed"><p>First, add and confirm your experience. Then we’ll tailor the order for your role.</p><button type="button" className="conv-btn conv-btn-primary" onClick={() => switchFlow("profile")}>Upload or build my CV</button></div>}
+            {targetChooser("tailor")}
+            {activeJob && activeMatch && [...activeJob.requiredSkills, ...activeJob.preferredSkills].length > 0 && (
               <div className="conv-well">
                 <div className="conv-well-row">
                   <strong>
                     {activeJob.title} at {activeJob.company}
                   </strong>
-                  <span className="num">{activeMatch.score}/100 fit</span>
+                  <span className="num">{currentProfile.skills.filter(skill => [...activeJob.requiredSkills, ...activeJob.preferredSkills].some(required => canonical(required) === canonical(skill))).length} skills in common</span>
                 </div>
                 <p className="conv-hint">{activeMatch.eligibilityReason}</p>
               </div>
             )}
             <div className="conv-actions">
-              <span className="conv-hint">Existing skills and bullets reorder by relevance.</span>
+              <span className="conv-hint">Your experience stays true. The most relevant evidence leads.</span>
               <button
                 type="button"
                 className="conv-btn conv-btn-primary"
+                disabled={!currentProfile.confirmed || !activeJob || ![...activeJob.requiredSkills, ...activeJob.preferredSkills].length}
                 onClick={() => {
                   if (!activeJob || !activeMatch) return;
                   setTailorTurns((t) => [
@@ -1938,6 +2376,8 @@ export function ConversationalDesk({
               )}
             </div>
 
+            <div className="conv-proof-preview"><div><h3>Relevant proof comes first</h3><p>Your strongest skills for {activeJob.title} are moved to the top.</p><ul>{tailoredPreview.skills.slice(0, 8).map(skill => <li key={skill} data-relevant={[...activeJob.requiredSkills, ...activeJob.preferredSkills].some(required => canonical(required) === canonical(skill))}>{skill}</li>)}</ul></div><div className="conv-paper"><strong>{tailoredPreview.name}</strong><p>{tailoredPreview.headline || tailoredPreview.targetRoles[0]}</p>{tailoredPreview.summary && <p>{tailoredPreview.summary}</p>}<h4>Experience</h4>{tailoredPreview.experience.slice(0, 2).map(experience => <div key={experience.id}><b>{experience.title}</b><small>{experience.organization}</small><ul>{experience.bullets.slice(0, 2).map((bullet, index) => <li key={index}>{bullet}</li>)}</ul></div>)}</div></div>
+            {activeJob.id === "__target" && <p className="conv-hint">Choose an actual vacancy from Jobs when you want an application note or follow-up.</p>}
             <label className="conv-check">
               <input
                 type="checkbox"
@@ -1965,8 +2405,8 @@ export function ConversationalDesk({
                       setBusy(true);
                       setError("");
                       try {
-                        await adapter.onDownloadCv?.(activeJob.id);
-                        setStatusMsg("Downloaded A4 PDF and archived snapshot.");
+                        await adapter.onDownloadCv?.(activeJob.id === "__target" ? undefined : activeJob.id, activeJob.id === "__target" ? { role: activeJob.title, skills: activeJob.requiredSkills } : undefined);
+                        setStatusMsg(adapter.isAuthenticated ? "Downloaded your tailored PDF. A copy is saved to your account." : "Your tailored PDF is downloaded. No sign-in needed.");
                       } catch (e) {
                         setError((e as Error).message);
                       } finally {
@@ -1989,6 +2429,7 @@ export function ConversationalDesk({
                 <button
                   type="button"
                   className="conv-btn conv-btn-secondary"
+                  disabled={activeJob.id === "__target"}
                   onClick={() => {
                     startApplyForJob(activeJob);
                     switchFlow("apply");
@@ -2068,9 +2509,9 @@ export function ConversationalDesk({
             </div>
 
             <div className="conv-field">
-              <label className="conv-label" htmlFor={`${uid}-msg-body`}>
+              <div className="tk-field-heading"><label className="conv-label" htmlFor={`${uid}-msg-body`}>
                 Application message
-              </label>
+              </label><PasteButton label="msg body" onPaste={text => { setMessageText(text); }} /></div>
               <textarea
                 id={`${uid}-msg-body`}
                 className="conv-textarea"
@@ -2205,82 +2646,33 @@ export function ConversationalDesk({
         {/* FLOW 5: SKILL LEARNING / GAP COACHING                           */}
         {/* =============================================================== */}
         {flow === "learn" && learnStep === 0 && (
-          <div className="conv-stage">
-            <p className="conv-question">Which role and skill gap do you want to work on?</p>
-            <div className="conv-field-row">
-              <div className="conv-field">
-                <label className="conv-label" htmlFor={`${uid}-learn-job`}>
-                  Target role
-                </label>
-                <select
-                  id={`${uid}-learn-job`}
-                  className="conv-select"
-                  value={selectedJobId}
-                  onChange={(e) => {
-                    setSelectedJobId(e.target.value);
-                    setLearnSkill("");
-                  }}
-                >
-                  {availableJobs.map((j) => (
-                    <option key={j.id} value={j.id}>
-                      {j.title} ({j.company}){j.isDemo ? " [sample]" : ""}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="conv-field">
-                <label className="conv-label" htmlFor={`${uid}-learn-pace`}>
-                  Weekly practice time
-                </label>
-                <select
-                  id={`${uid}-learn-pace`}
-                  className="conv-select"
-                  value={learnPace}
-                  onChange={(e) => setLearnPace(e.target.value)}
-                >
-                  <option value="30 minutes a day">30 minutes a day</option>
-                  <option value="1 hour in the evenings">1 hour in the evenings</option>
-                  <option value="Weekend practice block">Weekend practice block</option>
-                </select>
-              </div>
-            </div>
-
-            <div className="conv-choices" role="group" aria-label="Skills for this opportunity">
-              {jobSkillsForLearning.map((sk) => {
-                const chosen = (learnSkill || jobSkillsForLearning[0]) === sk;
-                return (
-                  <button
-                    key={sk}
-                    type="button"
-                    className="conv-chip"
-                    aria-pressed={chosen}
-                    onClick={() => setLearnSkill(sk)}
-                  >
-                    <span>{sk}</span>
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="conv-actions">
-              <span className="conv-hint">
-                Courses build ability; only completed work goes on your CV.
-              </span>
-              <button
-                type="button"
-                className="conv-btn conv-btn-primary"
-                disabled={busy || !jobSkillsForLearning.length}
-                onClick={() => void fetchSkillPlan(learnSkill || jobSkillsForLearning[0])}
-              >
-                {busy && <LoaderCircle size={16} className="spin" aria-hidden="true" />}
-                <span>Build my learning plan</span>
-              </button>
-            </div>
+          <div className="conv-stage conv-learning-intake">
+            <ol className="conv-learning-steps" aria-label="Learning plan steps">{["Choose a role", "Pick one skill", "Make a plan"].map((label, index) => <li key={label} aria-current={index === learningChoiceStep ? "step" : undefined}><span>{index + 1}</span>{label}</li>)}</ol>
+            {learningChoiceStep === 0 && <>
+              <h2 ref={learningHeadingRef} tabIndex={-1} className="conv-question">What work would you like to move towards?</h2>
+              {targetChooser("learn")}
+              <div className="conv-actions"><span className="conv-hint">Start with a real job or enter a role and its skills.</span><button type="button" className="conv-btn conv-btn-primary" disabled={!activeJob || !jobSkillsForLearning.length} onClick={() => setLearningChoiceStep(1)}>Find my skill gaps</button></div>
+            </>}
+            {learningChoiceStep === 1 && <>
+              <div className="conv-selection-summary"><div><small>Your target role</small><strong>{activeJob?.title}</strong></div><button className="conv-btn conv-btn-ghost" type="button" onClick={() => setLearningChoiceStep(0)}>Change role</button></div>
+              <h2 ref={learningHeadingRef} tabIndex={-1} className="conv-question">Which skill is worth your next hour?</h2>
+              <p className="conv-hint">Pick one requirement to practise. A missing mention in your CV does not mean you cannot do it.</p>
+              <div className="conv-skill-options" role="group" aria-label="Skills for this opportunity">{jobSkillsForLearning.map(skill => <button key={skill} type="button" aria-pressed={(learnSkill || jobSkillsForLearning[0]) === skill} onClick={() => setLearnSkill(skill)}><span><strong>{skill}</strong><small>{currentProfile.skills.some(existing => canonical(existing) === canonical(skill)) ? "Already in your CV · build stronger proof" : "Not yet evidenced in your CV"}</small></span><Check size={18} aria-hidden="true" /></button>)}</div>
+              <div className="conv-actions"><button type="button" className="conv-btn conv-btn-ghost" onClick={() => setLearningChoiceStep(0)}>Back</button><button type="button" className="conv-btn conv-btn-primary" disabled={!jobSkillsForLearning.length} onClick={() => { setLearnSkill(learnSkill || jobSkillsForLearning[0]); setLearningChoiceStep(2); }}>Choose this skill</button></div>
+            </>}
+            {learningChoiceStep === 2 && <>
+              <div className="conv-selection-summary"><div><small>Your focus</small><strong>{learnSkill}</strong><span>{activeJob?.title}</span></div><button className="conv-btn conv-btn-ghost" type="button" onClick={() => setLearningChoiceStep(1)}>Change skill</button></div>
+              <h2 ref={learningHeadingRef} tabIndex={-1} className="conv-question">Make room for a little progress.</h2>
+              <div className="conv-field"><label className="conv-label" htmlFor={`${uid}-learn-pace`}>When can you practise?</label><select id={`${uid}-learn-pace`} className="conv-select" value={learnPace} onChange={event => setLearnPace(event.target.value)}><option value="30 minutes a day">30 minutes a day</option><option value="1 hour in the evenings">1 hour in the evenings</option><option value="Weekend practice block">Weekend practice block</option></select></div>
+              <div className="conv-practice-preview"><BookOpen size={24} aria-hidden="true" /><div><h3>Leave with something to show</h3><p>{PRACTICAL_PROJECTS[canonical(learnSkill)] || `Make a small project using ${learnSkill} for a local shop, a community group, or your own portfolio.`}</p></div></div>
+              <div className="conv-actions"><span className="conv-hint">Only add completed work to your CV.</span><button type="button" className="conv-btn conv-btn-primary" disabled={busy || !learnSkill} onClick={() => void fetchSkillPlan(learnSkill)}>{busy && <LoaderCircle size={16} className="spin" aria-hidden="true" />}Build my learning plan</button></div>
+            </>}
           </div>
         )}
 
         {flow === "learn" && learnStep >= 1 && learningData && (
           <div className="conv-stage">
+            <h2 ref={learningHeadingRef} tabIndex={-1} className="conv-question">Your next week, made practical.</h2>
             <div className="conv-well">
               <div className="conv-well-row">
                 <strong>One-week proof task for {learningData.skill}</strong>
@@ -2328,13 +2720,14 @@ export function ConversationalDesk({
               <button
                 type="button"
                 className="conv-btn conv-btn-ghost"
-                onClick={() => setLearnStep(0)}
+                onClick={() => { setLearnStep(0); setLearningChoiceStep(1); }}
               >
                 <span>Pick another skill</span>
               </button>
             </div>
           </div>
         )}
+      </div>
       </div>
     </div>
   );

@@ -1,0 +1,203 @@
+/* Hallmark · redesign: polish · scope: app · theme: brand · job: career tasks · v2.0.0 */
+/* Hallmark · pre-emit critique: preserve task hierarchy, align gutters and use a four-pixel spacing scale. */
+.career-guide {
+  --guide-deep: var(--ink);
+  --guide-quiet: var(--muted);
+  --guide-mist: var(--mint-soft);
+  --guide-line: var(--border);
+  --guide-white: var(--surface);
+  max-width: 1160px;
+  margin: 0 auto;
+}
+
+.career-guide-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 28px;
+  margin-bottom: 32px;
+}
+
+.career-guide-heading h1 {
+  max-width: 14ch;
+  color: var(--guide-deep);
+  font-size: clamp(32px, 3.1vw, 48px);
+  line-height: 1.08;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+
+.career-guide-heading p {
+  margin-top: 12px;
+  color: var(--guide-quiet);
+  font-size: 16px;
+}
+
+.career-guide-save-state {
+  flex: none;
+  padding: 8px 12px;
+  border: 1px solid var(--guide-line);
+  border-radius: 8px;
+  background: var(--guide-white);
+  color: var(--guide-deep);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.career-guide .conv-desk {
+  display: grid;
+  grid-template-columns: minmax(220px, 274px) minmax(0, 1fr);
+  gap: 0;
+  min-height: 580px;
+  padding: 0;
+  overflow: clip;
+  border: 1px solid var(--guide-line);
+  border-radius: var(--radius);
+  background: var(--guide-white);
+}
+
+.career-guide .conv-header {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 28px;
+  padding: 24px 16px;
+  border: 0;
+  border-right: 1px solid var(--guide-line);
+  background: var(--guide-mist);
+}
+
+.career-guide .conv-flow-tabs {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow: visible;
+}
+
+.career-guide .conv-flow-tab {
+  width: 100%;
+  min-height: 69px;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: var(--guide-deep);
+  text-align: left;
+  white-space: normal;
+  transition: background-color 180ms ease, color 180ms ease, transform 250ms cubic-bezier(.16,1,.3,1);
+}
+
+.career-guide .conv-flow-tab > svg {
+  flex: none;
+  width: 19px;
+  height: 19px;
+  align-self: flex-start;
+  margin-top: 2px;
+}
+
+.career-guide .conv-flow-tab > span {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.career-guide .conv-flow-tab strong {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.career-guide .conv-flow-tab small {
+  color: var(--guide-quiet);
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.career-guide .conv-flow-tab:hover {
+  transform: translateX(3px);
+  background: var(--guide-white);
+}
+
+.career-guide .conv-flow-tab[aria-selected="true"] {
+  border-color: var(--guide-deep);
+  background: var(--guide-deep);
+  color: var(--guide-white);
+}
+
+.career-guide .conv-flow-tab[aria-selected="true"] small { color: var(--guide-mist); }
+
+.career-guide .conv-progress-meta {
+  display: grid;
+  gap: 8px;
+  margin-top: auto;
+  padding: 16px 12px 0;
+  border-top: 1px solid var(--guide-line);
+  color: var(--guide-deep);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.career-guide .conv-meter {
+  width: 100%;
+  height: 5px;
+  background: var(--guide-line);
+}
+
+.career-guide .conv-content {
+  gap: 20px;
+  padding: var(--panel-pad);
+  background: var(--guide-white);
+}
+
+.career-guide .conv-log { max-height: 270px; }
+.career-guide .conv-question { color: var(--guide-deep); font-size: clamp(21px, 2vw, 27px); }
+.career-guide .conv-flow-tab:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+
+@media (max-width: 850px) {
+  .career-guide .conv-desk { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .career-guide .conv-header { gap: 16px; padding: 16px; border-right: 0; border-bottom: 1px solid var(--guide-line); }
+  .career-guide .conv-flow-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .career-guide .conv-flow-tab { min-height: 58px; padding: 8px 8px; gap: 8px; }
+  .career-guide .conv-flow-tab small { display: none; }
+  .career-guide .conv-progress-meta { display: flex; align-items: center; gap: 12px; margin-top: 0; padding: 0; border: 0; }
+  .career-guide .conv-meter { width: 90px; }
+}
+
+@media (max-width: 540px) {
+  .career-guide-heading { display: block; margin-bottom: 24px; }
+  .career-guide-heading p { font-size: 14px; }
+  .career-guide-save-state { display: inline-block; margin-top: 16px; }
+  .career-guide .conv-flow-tab strong { font-size: 12px; }
+  .career-guide .conv-content { padding: var(--panel-pad); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .career-guide .conv-flow-tab { transition-duration: .01ms; }
+}
+
+/* The workspace uses the same compact service language on phones. */
+@media (max-width: 40rem) {
+  .topbar { height: auto; min-height: 64px; padding-block: 12px; gap: 8px; }
+  .topbar-location { gap: 8px; min-width: 0; }
+  .topbar-location .breadcrumb, .topbar-location > svg { display: none; }
+  .topbar-actions { gap: 8px; }
+  .topbar-actions .help-button { display: none; }
+  .main-content { padding-top: 24px; }
+  .page-title { margin-bottom: 24px; }
+  .page-title h1 { font-size: 34px; line-height: 1.08; }
+  .page-title p { font-size: 14px; line-height: 1.55; }
+  .career-guide-heading h1 { font-size: 38px; }
+  .career-guide .conv-header { padding: 12px; }
+  .career-guide .conv-flow-tabs { gap: 8px; }
+  .career-guide .conv-flow-tab { min-height: 52px; border-radius: 4px; padding: 12px 8px; }
+  .career-guide .conv-flow-tab strong { font-size: 12px; }
+  .career-guide .conv-content { padding: 16px; }
+  .career-guide .conv-question { font-size: 20px; }
+  .conv-btn { min-height: 48px; }
+  .conv-actions { flex-wrap: wrap; gap: 12px; }
+  .conv-actions > .conv-btn-primary { flex: 1; }
+  .conv-resource-item { flex-wrap: wrap; }
+  .conv-resource-item > a { width: 100%; }
+  .workspace-footer { flex-wrap: wrap; font-size: 12px; gap: 12px; }
+}

@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { demoJobs } from "@/lib/demo";
+import { demoJobs } from "../demo";
 import type { LearningResponse } from "@/lib/learning";
 import type {
   Application,
@@ -159,6 +159,42 @@ export async function saveProfileToSupabase(supabase: TypedClient, profile: Prof
     p: profile as unknown as Json,
   });
   if (error) throw new Error(error.message);
+}
+
+/** Save a feed listing as a candidate-owned snapshot, never a shared/public job. */
+export async function ensurePrivateFeedJob(supabase: TypedClient, userId: string, job: Job): Promise<Job> {
+  const provider = job.provider || (/^(lever|ashby|remotive)$/i.test(job.sourceLabel.trim())
+    ? job.sourceLabel.trim().toLowerCase() as "lever" | "ashby" | "remotive" : undefined);
+  if (!provider || job.isDemo) return job;
+  if (!/^[0-9a-f-]{36}$/i.test(userId)) throw new Error("Sign in to save this role.");
+  const source = job.sourceUrl?.trim();
+  if (!source) throw new Error("This role needs an original source before saving.");
+  const url = new URL(source);
+  if (url.protocol !== "https:" || url.username || url.password) throw new Error("This role has an invalid source URL.");
+  // The account namespace prevents two candidates from sharing ownership of a row.
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${provider}:${url.href}`));
+  const hash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+  const id = `feed-${userId.toLowerCase()}-${hash}`;
+  const text = (value: string | null | undefined, max: number) => Array.from(value || "").slice(0, max).join("");
+  const list = (values: string[], max = 80) => values.slice(0, max).map(value => text(value, 300));
+  const date = (value: string | null) => value && /^\d{4}-\d{2}-\d{2}/.test(value) && !Number.isNaN(Date.parse(value)) ? value.slice(0, 10) : null;
+  const row = {
+    id, owner_id: userId, lead_id: null,
+    title: text(job.title.trim(), 200) || "Untitled role", company: text(job.company.trim(), 200) || "Employer not stated",
+    location: text(job.location, 200), category: text(job.category, 80), work_mode: job.workMode,
+    eligible_countries: list(job.eligibleCountries), required_skills: list(job.requiredSkills), preferred_skills: list(job.preferredSkills), task_keywords: list(job.taskKeywords),
+    experience_level: job.experienceLevel, description: text(job.description, 15000), responsibilities: list(job.responsibilities), salary: text(job.salary, 300),
+    posted_at: date(job.postedAt) || new Date().toISOString().slice(0, 10), deadline: date(job.deadline), status: job.status,
+    source_url: url.href, source_label: provider === "lever" ? "Lever" : provider === "ashby" ? "Ashby" : "Remotive",
+    last_checked: job.lastChecked && !Number.isNaN(Date.parse(job.lastChecked)) ? job.lastChecked : null,
+    application_type: job.applicationType, application_destination: text(job.applicationDestination, 4000) || null, subject_line: text(job.subjectLine, 500) || null,
+    required_documents: list(job.requiredDocuments), instructions: text(job.instructions, 15000), is_demo: false, review_status: "candidate_reviewed",
+    evidence: job.evidence.slice(0, 30).map(item => ({ field: text(item.field, 100), quote: text(item.quote, 3000), timestamp: item.timestamp })) as Json[],
+  };
+  const { data, error } = await supabase.from("jobs").upsert(row, { onConflict: "id" }).select("*").single();
+  if (error) throw new Error(error.message);
+  if (!data) throw new Error("The role could not be saved. Try again.");
+  return rowToJob(data);
 }
 
 export async function saveApplicationToSupabase(

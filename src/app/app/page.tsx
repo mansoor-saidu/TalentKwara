@@ -1,5 +1,8 @@
 import { TalentWorkspace } from "@/components/workspace";
 import { conversationFlowSchema, type ConversationFlow } from "@/lib/schemas";
+import { getAuthenticatedSupabase } from "@/lib/server/supabase-workspace";
+import { readLiveJobFeeds } from "@/lib/server/job-feeds";
+import { redirect } from "next/navigation";
 
 export default async function WorkspacePage({
   searchParams,
@@ -7,9 +10,17 @@ export default async function WorkspacePage({
   searchParams: Promise<{ flow?: string; job?: string }>;
 }) {
   const params = await searchParams;
+  const auth = await getAuthenticatedSupabase();
+  if (!auth) {
+    if (params.flow === "tailor" || params.flow === "profile") redirect("/upload-resume");
+    if (params.flow === "learn") redirect("/close-skill-gap");
+    if (params.flow === "import") redirect("/post-job");
+    redirect("/login");
+  }
   const parsedFlow = conversationFlowSchema.safeParse(params.flow);
   const initialFlow: ConversationFlow | undefined = parsedFlow.success ? parsedFlow.data : undefined;
   const initialJobId = typeof params.job === "string" ? params.job : undefined;
 
-  return <TalentWorkspace initialFlow={initialFlow} initialJobId={initialJobId} />;
+  const live = await readLiveJobFeeds();
+  return <TalentWorkspace initialFlow={initialFlow} initialJobId={initialJobId} liveJobs={live.jobs} />;
 }

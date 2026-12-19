@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import "./workspace.css";
+import "./guide.css";
+import "./surfaces.css";
+import "./career-shell.css";
 
 export const metadata: Metadata = {
   title: "Career Desk Workspace | TalentKwara",

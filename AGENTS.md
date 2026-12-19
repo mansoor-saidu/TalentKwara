@@ -15,3 +15,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Project documentation
+
+Keep README.md current when changing product flows, AI agents, tools, dependencies, setup, or deployment requirements. Describe what TalentKwara does, how to run it, the AI agents and development tools used, and open-source/source-available code credits. Distinguish implemented behavior from plans and verified deployment from configuration still needed. Do not include hackathon judging criteria or weights in the README.

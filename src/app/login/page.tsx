@@ -2,41 +2,24 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Leaf } from "lucide-react";
+import { PublicHeader } from "@/components/public-header";
 import { AuthCard } from "@/components/auth-card";
 import "../_home/home.css";
+import "./login.css";
 
 export default function LoginPage() {
   const router = useRouter();
 
   return (
-    <div>
-      <header className="tk-nav-slab">
-        <div className="container tk-nav-inner">
-          <Link href="/" className="tk-wordmark" aria-label="TalentKwara home">
-            <span className="tk-wordmark-mark" aria-hidden="true">
-              <Leaf size={18} strokeWidth={2.2} aria-hidden="true" />
-            </span>
-            <span>TalentKwara</span>
-          </Link>
-
-          <nav className="tk-nav-links" aria-label="Primary">
-            <Link href="/" className="tk-nav-link">
-              Home
-            </Link>
-            <Link href="/app" className="tk-nav-cta">
-              Preview workspace
-            </Link>
-          </nav>
-        </div>
-      </header>
+    <div className="tk-login-page">
+      <PublicHeader />
 
       <main className="tk-login-main">
         <div className="container tk-login-grid">
           <div className="tk-hero-copy">
             <h1>Keep your Career Desk across devices.</h1>
             <p className="lead">
-              Sign in with your password to store your profile, CVs, and tracked applications in Supabase.
+              Verify your email to keep your profile, CVs, and job options across devices.
             </p>
           </div>
 

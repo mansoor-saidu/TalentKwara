@@ -26,8 +26,8 @@
   --color-accent: oklch(45% 0.125 156);
   --color-accent-ink: oklch(98% 0.006 156);
   --color-focus: oklch(46% 0.185 156);
-  --font-display: "Hepta Slab", var(--font-hepta-slab), Georgia, ui-serif, serif;
-  --font-body: "Geist", var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-cormorant-garamond), Georgia, ui-serif, serif;
+  --font-body: var(--font-ibm-plex-sans), ui-sans-serif, system-ui, sans-serif;
   --font-outlier: var(--font-display);
   --radius-card: 8px;
   --radius-pill: 999px;
@@ -49,11 +49,16 @@
   --dur-short: 220ms;
   --dur-long: 420ms;
   --container: 1440px;
-  --gutter: 64px;
+  --gutter: clamp(24px, 4vw, 56px);
+  --page-pad: 56px;
+  --section-pad: 80px;
+  --panel-pad: 24px;
+  --layout-gap: 48px;
+  --workspace-gutter: 32px;
   --gap-columns: 32px;
-  --section-gap-s: 120px;
-  --section-gap: 144px;
-  --section-gap-l: 176px;
+  --section-gap-s: 56px;
+  --section-gap: 80px;
+  --section-gap-l: 96px;
   --z-base: 1;
   --z-raised: 10;
   --z-dropdown: 100;
@@ -64,5 +69,5 @@
   --z-tooltip: 600;
   --rule-hair: 1px;
 }
-@media (max-width: 60rem) { :root { --gutter: 24px; --section-gap-s: 80px; --section-gap: 96px; --section-gap-l: 120px; } }
-@media (max-width: 40rem) { :root { --gutter: 16px; --section-gap-s: 56px; --section-gap: 72px; --section-gap-l: 96px; --gap-columns: 16px; } }
+@media (max-width: 60rem) { :root { --gutter: 24px; --page-pad: 40px; --section-pad: 64px; --panel-pad: 24px; --layout-gap: 32px; --workspace-gutter: 24px; --section-gap-s: 40px; --section-gap: 64px; --section-gap-l: 80px; } }
+@media (max-width: 40rem) { :root { --gutter: 20px; --page-pad: 32px; --section-pad: 48px; --panel-pad: 16px; --layout-gap: 24px; --workspace-gutter: 20px; --section-gap-s: 32px; --section-gap: 48px; --section-gap-l: 64px; --gap-columns: 16px; } }

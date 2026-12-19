@@ -7,6 +7,10 @@
     "build": "next build --webpack",
     "start": "next start --hostname 127.0.0.1",
     "typecheck": "tsc --noEmit",
+    "email:types": "wrangler types cloudflare/worker-configuration.d.ts",
+    "email:check": "tsc -p cloudflare/tsconfig.json",
+    "email:dev": "wrangler dev",
+    "email:deploy": "wrangler deploy",
     "test": "vitest run",
     "test:smoke": "node scripts/smoke.mjs"
   },
@@ -24,6 +28,7 @@
     "pdf-parse": "latest",
     "react": "latest",
     "react-dom": "latest",
+    "standardwebhooks": "1.0.0",
     "zod": "latest"
   },
   "devDependencies": {
@@ -33,6 +38,7 @@
     "@types/react-dom": "latest",
     "tailwindcss": "latest",
     "typescript": "latest",
-    "vitest": "latest"
+    "vitest": "latest",
+    "wrangler": "^4.176.0"
   }
 }

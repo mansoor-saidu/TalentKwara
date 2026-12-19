@@ -1,0 +1,88 @@
+/* Hallmark · redesign: polish · scope: app · theme: brand · job: career tasks · v2.0.0 */
+/* Hallmark · pre-emit critique: preserve task hierarchy, align gutters and use a four-pixel spacing scale. */
+.tk-login-main {
+  min-height: calc(100svh - 78px);
+  padding-block: clamp(52px, 7vw, 100px);
+}
+
+.tk-login-grid {
+  align-items: center;
+}
+
+.tk-login-main .tk-hero-copy h1 {
+  max-width: 13ch;
+  font-size: clamp(42px, 4.2vw, 66px);
+  line-height: 1.08;
+  letter-spacing: -.035em;
+}
+
+.tk-login-main .tk-hero-copy .lead {
+  max-width: 38ch;
+  font-size: clamp(17px, 1.3vw, 20px);
+}
+
+.tk-login-main .conv-header h2 {
+  font-size: clamp(28px, 2.5vw, 38px);
+  line-height: 1.12;
+}
+
+.tk-login-main .conv-desk {
+  background: var(--color-paper);
+}
+
+@media (max-width: 60rem) {
+  .tk-login-main { padding-block: 56px; }
+  .tk-login-grid { align-items: start; }
+  .tk-login-main .tk-hero-copy h1 { max-width: 15ch; }
+}
+
+@media (max-width: 40rem) {
+  .tk-login-main { padding-block: 48px; }
+  .tk-login-grid { gap: 32px; }
+  .tk-login-main .tk-hero-copy h1 { font-size: 42px; }
+  .tk-login-main .conv-header h2 { font-size: 29px; }
+  .tk-login-main .conv-desk { padding: 20px; }
+}
+
+/* Match the public task pages at every breakpoint. */
+.tk-login-main { padding-block: var(--page-pad); }
+.tk-login-grid { gap: var(--layout-gap); }
+.tk-login-main .conv-desk { padding: var(--panel-pad); }
+
+.tk-login-main h1, .tk-login-main h2 { text-wrap: balance; }
+
+/* A single readable intake column on phones. */
+.tk-login-main .conv-desk { border-radius: 8px; }
+.tk-login-main .conv-btn { border-radius: 4px; min-height: 48px; }
+@media (max-width: 40rem) {
+  .tk-login-main { padding-block: 28px; }
+  .tk-login-main .tk-hero-copy h1 { font-size: 38px; }
+  .tk-login-main .tk-hero-copy .lead { font-size: 16px; }
+  .tk-login-grid { gap: 28px; }
+  .tk-login-main .conv-actions { flex-wrap: wrap; gap: 12px; }
+  .tk-login-main .conv-actions > button { width: 100%; }
+  .tk-login-main input { font-size: 16px; }
+}
+
+.tk-login-page {
+  --color-paper: #fffefb;
+  --color-paper-2: #f2f7ef;
+  --color-paper-3: #dce5d7;
+  --color-accent: #267b35;
+  --color-rule: #dce5d7;
+  min-height: 100svh;
+  background: var(--color-paper);
+}
+.tk-login-main .tk-hero-copy h1 { font-size: clamp(40px,4vw,60px); font-weight: 600; }
+.tk-login-main .conv-desk { border-radius: 16px; background: var(--color-paper); padding: 28px; }
+.tk-login-main .conv-header h2 { font-size: 32px; font-weight: 600; }
+.tk-login-main .conv-btn { border-radius: 999px; }
+.tk-login-main .conv-input { border-radius: 8px; }
+@media (max-width: 40rem) {
+  .tk-login-main .tk-hero-copy h1 { font-size: 38px; }
+  .tk-login-main .conv-desk { padding: 20px; }
+  .tk-login-main .conv-header h2 { font-size: 28px; }
+}
+.tk-login-main .conv-desk > .conv-choices { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+.tk-login-main .conv-desk > .conv-choices .conv-btn { min-width: 0; padding-inline: 12px; border-color: var(--color-rule); }
+.tk-login-main .conv-desk > .conv-choices .conv-btn[aria-pressed=true] { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-ink); }

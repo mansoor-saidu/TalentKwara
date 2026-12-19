@@ -9,7 +9,7 @@ import {
   type Lead,
   type Opportunity,
   type Profile,
-} from "@/lib/schemas";
+} from "../schemas";
 import type { Json, Tables } from "./database.types";
 
 const WORK_MODES = ["onsite", "hybrid", "remote"] as const;
@@ -135,6 +135,7 @@ export function rowToJob(row: Tables<"jobs">): Job {
     status,
     sourceUrl: row.source_url,
     sourceLabel: row.source_label,
+    ...(/^(lever|ashby|remotive)$/i.test(row.source_label.trim()) ? { provider: row.source_label.trim().toLowerCase() as "lever" | "ashby" | "remotive" } : {}),
     lastChecked: row.last_checked,
     applicationType: appType,
     applicationDestination: row.application_destination,

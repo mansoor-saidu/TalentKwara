@@ -1,25 +1,55 @@
 # TalentKwara
 
-An editorial career noticeboard and conversational Career Desk for Kwara and Nigerian jobseekers: truthful fact-confirmed profiles, explainable job matching, social/flyer vacancy verification, selectable-text A4 PDF CVs, skill-gap learning paths, and safe application preparation.
+TalentKwara helps people in Kwara turn their experience into a clear CV, find relevant job openings, and decide what to learn next.
 
-## Highlights
+Talent is in Kwara. Opportunity should be too.
 
-- **Editorial Front Door (`/`):** Built around a local Kwara community noticeboard aesthetic (`Hepta Slab` + `Geist Sans`) that opens directly into one-question-at-a-time conversational onboarding alongside live shared vacancies.
-- **Conversational Career Desk (`/app`):** Five guided, chat-style flows that ask one focused question per step while keeping every fact editable:
-  1. **Build Profile (`?flow=profile`):** Upload a `.pdf`, `.docx`, or `.txt` CV—or paste rough notes—formalize informal shop/community work, and explicitly confirm every fact.
-  2. **Import & Verify Vacancy (`?flow=import`):** Extract roles from pasted posts, X status URLs, public YouTube recruitment videos, readable HTTPS job pages, or uploaded flyers/videos, preserving evidence quotes and timestamps before publishing to your personal board.
-  3. **Tailor CV (`?flow=tailor`):** Reorder confirmed experience and skills for a target vacancy without inventing employers, metrics, or credentials, then export an A4 PDF, LinkedIn text, or cover letter.
-  4. **Prepare Application (`?flow=apply`):** Draft an honest outreach message, check required attachments, review anti-fee safety checks, and track stages (`saved`, `preparing`, `applied`, `interview`, `offer`, `archived`).
-  5. **Learn Missing Skills (`?flow=learn`):** Turn unevidenced job requirements into concrete YouTube and Udemy learning steps without altering profile claims automatically.
-- **Supabase-First Backend (~80% Supabase / ~20% Next.js Node Runtime):**
-  - **Supabase Auth, Postgres RLS, Private Storage, Edge Functions, Realtime & `pg_cron`** handle multi-device accounts, row-isolated data, private CV/flyer storage, AI/discovery Edge Functions (`tk-ai`, `tk-discover`), live workspace updates, and hourly vacancy expiry maintenance.
-  - **Next.js 16 Node Runtime** handles binary `.pdf`/`.docx` parsing (`pdf-parse`, `mammoth`), real selectable-text A4 PDF generation (`@react-pdf/renderer`), DNS-pinned SSRF-safe HTML retrieval, and a seamless guest/offline SQLite + `localStorage` preview mode that syncs into Supabase upon sign-in.
+A shop assistant who manages stock and customers already has useful experience. TalentKwara helps them describe it clearly, find relevant openings, and choose what to learn next. It brings scattered CV notes, vacancy posts, and learning resources into one practical career journey.
 
----
+## What you can do
 
-## Quick Start
+| Page | What happens there |
+| --- | --- |
+| `/upload-resume` | Upload a PDF, DOCX, or TXT CV, confirm the extracted facts, and tailor its emphasis for a role. |
+| `/get-resume` | Start from an older CV or answer guided questions. Optional browser voice input helps capture experience; review the facts and export an A4 PDF. |
+| `/close-skill-gap` | Compare confirmed experience with a role’s requirements and find learning resources for skills that need more evidence. |
+| `/jobs` | Browse live Lever, Ashby, and Remotive listings with source attribution and original application links. |
+| `/post-job` | Submit a public job link, text, flyer, or supported video without creating an account. Review extracted details; openings can require admin review before public listing. |
+| `/app` | Sign in to save a cloud workspace, revisit profiles and CV exports, and track applications. |
 
-**Prerequisites:** Node.js **22.13+** (Node 24 LTS recommended) for built-in `node:sqlite`.
+The public career journeys and job-link submission do not require signup. Tailoring and PDF download happen on the public page, including when you arrive from a live job listing. Enter a job title and its required skills if you have not chosen a listing. Saving across devices uses email verification and Supabase accounts. CV tailoring keeps the candidate’s actual experience; it does not add credentials or achievements they have not confirmed. An application note is prepared for the candidate to review and send themselves.
+
+## A clearer career journey
+
+The saved workspace has four main destinations: **My CV**, **Jobs**, **Follow-ups**, and **Learn skills**. Profile details, the full CV editor, vacancy import, and progress tools remain under **More tools**. Guided steps and the full editor appear separately so the same form is not repeated twice.
+
+CV tailoring shows the relevant skills and a document preview before export. Role requirements stay separate from the candidate’s confirmed experience: matching can reorder evidence, but it does not add unearned skills. Live feed jobs can be saved as private account snapshots for follow-ups, with their original source preserved.
+
+Learning is three decisions: choose a role, choose one skill, then choose practice time. Each plan includes a small piece of work to make. Direct course search links are labelled separately from returned resource recommendations; they are not presented as verified courses.
+
+## Share a job from your phone
+
+**Add to iOS** in the public navigation opens `/add-to-ios`, with Safari Home Screen installation steps, the difference between web and native sharing, and expandable Xcode setup instructions. A published HTTPS address is needed on the phone; the computer’s loopback preview is not an install link. Apple web-app metadata and the Home Screen icon are configured. The native app has no TestFlight or App Store download link yet.
+
+On **Android Chrome**, an installed HTTPS TalentKwara PWA can appear in the system Share menu for job links and text. The share target opens a review draft on **Post a job**. It never automatically publishes a vacancy or submits an application. Login-walled pages can fall back to shared text.
+
+The repository also includes an **Xcode project with an iOS SwiftUI companion, embedded Share Extension, App Group offline queue, and SaveJob App Intent**, plus an **Android Gradle project with an ACTION_SEND receiver**. Both use a configurable deployed HTTPS app origin. Native project/plist checks pass, but native binaries have not been compiled or signed in this environment: full Xcode and the Android Gradle toolchain still need setup. Native share-sheet integration requires a built and installed native app; installing the website alone does not add an iOS Share Extension. Build/signing setup and platform limits are in [native/README.md](native/README.md). No personal token is embedded in a shared Shortcut link.
+
+Web endpoints: `POST /share` receives OS shares and opens a temporary review draft; `POST /api/jobs/ingest` accepts URL/text through the existing cookie-scoped importer. The latter is not an unauthenticated cross-origin API for arbitrary native bearer tokens.
+
+## Try a short demo
+
+1. Open **Get a resume**, choose **No, start fresh**, and describe a real piece of work, volunteering, or informal experience. Type, paste, or use voice input where the browser supports it.
+2. Review the extracted facts, complete missing details, and download the PDF.
+3. Browse **Jobs** and inspect a listing’s source and requirements. Use **Close skill gap** to turn a missing requirement into a learning step.
+4. Open **Post a job**, paste a vacancy link, and inspect the extracted details before saving the lead. On an installed Android PWA, try sharing the link from your browser instead.
+5. Sign in when you want to keep the work in your cloud account.
+
+The useful result is concrete: a CV to send, a source to check, or a skill to practise. We have not yet measured placement outcomes or salary improvements.
+
+## Run locally
+
+Use Node.js **22.13+** for the built-in `node:sqlite` guest store, plus npm.
 
 ```sh
 git clone https://github.com/mansoor-saidu/TalentKwara.git
@@ -29,11 +59,44 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Open <http://127.0.0.1:3000> (or pass `-- --port 3015` to run on port `3015`).
+Open <http://127.0.0.1:3000>. To use another port, run `npm run dev -- --port 3015`.
 
-The app works out of the box even before provider keys are added: start a conversational flow on `/`, explore visibly labelled illustrative sample vacancies, confirm a profile, export a real PDF CV, and track applications.
+Guest drafts, basic local extraction, and PDF export are available without AI keys. The cloud workspace requires a configured Supabase project; Gemini/OpenAI extraction, web discovery, media understanding, and email delivery require their respective services. Live job feeds require internet access. Public jobs do not silently fall back to sample vacancies.
 
----
+For a production build:
+
+```sh
+npm run build
+npm start
+```
+
+## AI agents and tools
+
+### Agents inside TalentKwara
+
+The [agent orchestrator](src/lib/agents/orchestrator.ts) runs focused tasks with visible status, progress steps, results, and errors. These are bounded workflows: some call an AI model, while others use explainable application logic.
+
+| Agent | Job | How it works |
+| --- | --- | --- |
+| `cv_parser` | Extract profile facts and follow-up questions from supplied CV text. | Gemini or optional OpenAI; basic local extraction when no model is connected. |
+| `job_matcher` | Explain which job requirements a confirmed profile meets. | Deterministic matching with evidence, missing requirements, and a score breakdown. |
+| `skill_analyst` | Separate evidenced requirements from gaps in the CV. | Shares the matcher’s evidence rules. Missing evidence is not treated as proof of missing ability. |
+| `learning_recommender` | Find resources for a selected skill required by a job. | Learning search through configured providers, with explicit search shortcuts when results are unavailable. |
+| `interview_preparer` | Prepare practice questions tied to the role and confirmed experience. | Structured AI output, or guided questions in local mode. |
+
+Gemini also supports structured profile extraction, suggested CV wording, and flyer/video understanding. OpenAI is an optional text provider when Gemini is not configured. Model suggestions remain editable, and profile confirmation belongs to the candidate. The agents do not apply to employers or rewrite saved facts without review.
+
+### Tools used to build the project
+
+- **OpenAI Codex** assisted with implementation, debugging, refactoring, and verification in the repository.
+- **Hallmark** and **Impeccable** design skills informed the public-page redesign, typography, mobile spacing, and visual review.
+- **React Bits** supplied the spring and path-drawing motion patterns adapted for the three homepage actions. The effects use lightweight SVG/CSS and respect reduced-motion preferences.
+- **TypeScript, Vitest, Next.js build checks, and browser screenshots** were used to check behavior, integration, and responsive presentation.
+- **Supabase tooling** supports database migrations and cloud services. **Wrangler** manages the Cloudflare email Worker.
+
+### Runtime services
+
+Next.js and React deliver the interface and server routes. Supabase provides authentication, Postgres, row-level security, private storage, Edge Functions, and Realtime for cloud accounts. A local SQLite store supports guest drafts. Node routes parse documents and generate PDFs. Cloudflare Email Sending delivers branded transactional mail when configured. Tavily and the X API support optional discovery; Lever, Ashby, and Remotive supply public job-feed data.
 
 ## Environment Variables
 
@@ -49,6 +112,9 @@ Configure `.env.local` for Next.js (never commit `.env.local` or put secret keys
 | `OPENAI_MODEL` | Server / Edge Secret | Defaults to `gpt-4o-mini` |
 | `TAVILY_API_KEY` | Server / Edge Secret | Live web job discovery and YouTube/Udemy skill-learning search |
 | `X_BEARER_TOKEN` | Server / Edge Secret | Official X post lookup and recent hiring-post discovery |
+| `EMAIL_WORKER_URL` | Server (Node) | Deployed Cloudflare Email Worker URL (`https://talentkwara-email.<subdomain>.workers.dev`) |
+| `EMAIL_WORKER_SECRET` | Server & Worker Secret | Shared bearer secret authenticating `/api/email` requests to the Cloudflare Email Worker |
+| `SEND_EMAIL_HOOK_SECRET` | Worker Secret only | Signing secret for the Supabase Send Email Hook; set with Wrangler, never in browser variables |
 | `DATABASE_PATH` | Server (Node) | Local SQLite fallback path for unauthenticated guest sessions (`./data/talentkwara.sqlite`) |
 | `COOKIE_SECURE` | Server (Node) | Set `true` behind HTTPS in production; keep `false` on local HTTP |
 
@@ -88,16 +154,43 @@ supabase functions deploy tk-discover
 
 ---
 
+## Cloudflare email and one-time codes
+
+The Worker serves two separate paths: transactional `welcome`, `cv_ready`, and `application_pack` messages use the existing bearer-protected endpoint; `/auth/send-email` accepts signed Supabase Auth events and sends TalentKwara-branded codes through the Cloudflare `EMAIL` binding. Supabase continues to verify codes and manage sessions. The custom hook replaces its default email delivery once enabled.
+
+```sh
+npx wrangler login
+npx wrangler email sending list
+npm run email:types
+npm run email:check
+
+# First deployment: put both secret values in a private .dev.vars file
+# EMAIL_WORKER_SECRET=<random shared secret; use the same in the Next.js server>
+# SEND_EMAIL_HOOK_SECRET=<signing secret from the Supabase hook settings>
+npm run email:deploy -- --secrets-file .dev.vars
+
+# To replace the hook secret on an existing Worker:
+npx wrangler secret put SEND_EMAIL_HOOK_SECRET
+```
+
+The configured sender is `welcome@talentkwara.biztools.com.ng`; its domain must be enabled and verified for Cloudflare Email Sending. Change `EMAIL_FROM` in `wrangler.json` for your own verified sender.
+
+In Supabase **Authentication → Hooks → Send Email**, create an HTTPS hook pointing to `https://<your-worker-host>/auth/send-email`. Generate its signing secret and store that exact value as `SEND_EMAIL_HOOK_SECRET` using the command above. Deploy the Worker before enabling the hook, then request a code from `/login` and verify both inbox delivery and sign-in. Keep Supabase’s Email auth provider enabled. See the [Supabase hook guide](https://supabase.com/docs/guides/auth/auth-hooks/send-email-hook).
+
+Set `EMAIL_WORKER_URL` and `EMAIL_WORKER_SECRET` in the Next.js server environment for transactional messages. The Auth hook uses its own signing secret and does not need those Next.js variables. The code-only template contains HTML and plain text, and no Supabase confirmation link. Delivery errors are returned rather than reported as successful sends. Paste buttons read the clipboard only when pressed and offer keyboard instructions if clipboard access is denied.
+
+The project Worker is deployed at `https://talentkwara-email.mansursaidu007.workers.dev`; its health endpoint is responding. Supabase hook activation and an inbox-to-sign-in check are still required to verify live OTP delivery. Deployment alone does not activate the hook. Secrets remain in ignored local files and Cloudflare secret bindings.
+
 ## Architecture & Endpoints
 
 ```text
 src/
 ├── proxy.ts                     # Next.js 16 SSR Supabase session refresh proxy
 ├── app/
-│   ├── page.tsx                 # Editorial home page & compact conversational Career Desk
+│   ├── page.tsx                 # Public home linking to dedicated career pages
 │   ├── _home/                   # Design tokens, editorial typography & home surface styles
 │   ├── app/                     # Full operational workspace (/app)
-│   ├── login/                   # Email OTP, magic link & password sign-in (/login)
+│   ├── login/                   # Email OTP & password sign-in (/login)
 │   ├── auth/callback/route.ts   # OAuth / magic-link PKCE & OTP callback exchange
 │   ├── offline/page.tsx         # Offline fallback view + PWA manifest
 │   └── api/                     # Node runtime routes (PDF/DOCX, SSRF-pinned fetch, dual backend)
@@ -115,7 +208,7 @@ src/
 
 | Route | Methods | Purpose |
 | --- | --- | --- |
-| `/`, `/app`, `/login`, `/offline` | `GET` | Editorial landing page, Career Desk workspace, Supabase Auth, offline page |
+| `/`, `/app`, `/login`, `/offline` | `GET` | Public homepage, signed-in cloud Career Desk, Supabase Auth, offline page |
 | `/auth/callback` | `GET` | Exchanges Supabase Auth code or OTP token hash into SSR cookies |
 | `/api/workspace` | `GET`, `PATCH`, `DELETE` | Load workspace, save profile/application stage, delete leads, or reset data |
 | `/api/workspace/stats` | `GET` | Recorded CV exports, tracked applications, interviews, offers, and time-saved estimate |
@@ -127,6 +220,7 @@ src/
 | `/api/kwara` | `POST` | Translate local Kwara work phrases, extract skills, formalize bullets, categorize roles |
 | `/api/export` | `POST` | Export confirmed profile as `pdf`, `linkedin`, `cover-letter`, or `all-in-one` bundle |
 | `/api/agents` | `GET`, `POST`, `DELETE` | Run observable career agents (`cv_parser`, `job_matcher`, `skill_analyst`, `interview_preparer`, `learning_recommender`) |
+| `/share`, `/api/jobs/ingest` | `POST` | Receive system shares or import job URL/text into the review queue |
 | `/api/jobs/search`, `/api/jobs/x` | `POST` | Live web (Tavily) and X vacancy lead discovery |
 
 ---
@@ -142,9 +236,12 @@ src/
 
 ## Verification
 
+The latest local checks passed: 55 tests across 14 files, application type checking, Worker type checking, and a production build. The tests cover signed auth events, invalid or expired signatures, email delivery failures, safe share intake, role-target validation, fact-preserving tailoring, and private feed-job snapshots. A disposable guest check also exercises profile confirmation → tailored PDF export and share → review, without signing in. This is not a substitute for testing real inbox delivery after hook activation.
+
 ```sh
 npm run typecheck
 npm test
+npm run email:check
 npm run build
 
 # Start the server on port 3015 and run the 26-check disposable-workspace smoke suite:
@@ -152,11 +249,63 @@ npx next start --hostname 127.0.0.1 -p 3015
 TEST_URL=http://127.0.0.1:3015 npm run test:smoke
 ```
 
-## Docker (Standalone Node Runner)
+## Docker (standalone Node runner)
+
+The multi-stage Dockerfile builds with Node 24 and runs the standalone Next.js server as the non-root `node` user. Guest SQLite data is written to `/app/data`; mount a volume to keep it across container replacements.
+
+Next.js embeds public Supabase connection values during compilation. Pass the public URL and publishable key as build arguments, then supply server-only credentials at runtime through your deployment environment. Never pass Gemini keys, email secrets, or service-role keys as build arguments.
 
 ```sh
-docker build -t talentkwara .
-docker run --rm -p 3000:3000 --env-file .env.local -v talentkwara_data:/app/data talentkwara
+docker build \
+  --build-arg NEXT_PUBLIC_SUPABASE_URL=https://your-project-ref.supabase.co \
+  --build-arg NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_your_key_here \
+  -t talentkwara .
+docker run --rm -p 3000:3000 --env-file .env.local \
+  -v talentkwara_data:/app/data talentkwara
 ```
 
-Set `COOKIE_SECURE=true` when running behind TLS/HTTPS in production.
+`.dockerignore` excludes environment files, Worker secrets (`.dev.vars`), local databases, design harnesses, and native build projects. Set `COOKIE_SECURE=true` when the app is behind HTTPS. The Cloudflare email Worker is deployed separately from the web container.
+
+The **Docker build** GitHub Actions workflow runs on pushes to `main`, pull requests, and manual dispatch. It runs tests, checks Worker types, builds the image, starts it, and checks its manifest, non-root user, and guest SQLite workspace. Configure repository **Actions variables** `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` for a cloud-connected image. Without them, the build can still validate the guest application; cloud sign-in will remain unavailable. This workflow builds and checks the image without publishing it to a registry.
+
+## Live public job sources
+
+`/jobs` combines real shared listings with Lever, Ashby and Remotive public API data. It does not fall back to demonstration jobs. Default employer boards are Aleph and Caliza (Lever), plus Farel and M-KOPA (Ashby). Configure `LEVER_JOB_BOARDS` and `ASHBY_JOB_BOARDS` as comma-separated `slug:Company` pairs to change the employer selection. API responses are cached for six hours; each feed reports availability independently. Remote jobs require an explicit Nigeria, Africa/EMEA or worldwide hiring zone; a remote flag by itself is insufficient.
+
+Every imported listing carries its provider icon/name, original URL and last-checked date. Published salary text retains its currency and pay period; missing pay stays undisclosed. Remotive links lead back to Remotive without sign-in, with attribution and the provider's 24-hour delay notice. Feed jobs are available for public browsing and source applications. Saving one for follow-up creates a private account snapshot; it does not publish a shared job or automatically submit an application.
+
+Where a feed supplies only free-text descriptions or tags, detected skill mentions guide tailoring and learning; they are not promoted to explicit employer requirements or used to claim a complete fit score.
+
+Provider icons are hosted locally; provenance is recorded in `public/sources/README.md`. Normalizer tests cover country restrictions, unlisted jobs, salary units and attribution URLs.
+
+
+## Open-source and third-party credits
+
+TalentKwara builds on existing libraries rather than reimplementing document parsing, PDF rendering, authentication, or webhook verification. Exact installed versions are recorded in `package-lock.json`.
+
+| Code used | Purpose | Upstream license |
+| --- | --- | --- |
+| [Next.js](https://github.com/vercel/next.js), [React](https://github.com/facebook/react) / React DOM | Application framework and UI | MIT |
+| [Supabase JS](https://github.com/supabase/supabase-js), [Supabase SSR](https://github.com/supabase/ssr) | Auth and database clients | MIT |
+| [React PDF](https://github.com/diegomura/react-pdf) | Selectable-text CV PDFs | MIT |
+| [Mammoth](https://github.com/mwilliamson/mammoth.js) | DOCX extraction | BSD-2-Clause |
+| [pdf-parse](https://github.com/mehmet-kozan/pdf-parse) | PDF text extraction | Apache-2.0 |
+| [Lucide](https://github.com/lucide-icons/lucide) | Interface icons | ISC |
+| [Zod](https://github.com/colinhacks/zod), [Standard Webhooks](https://github.com/standard-webhooks/standard-webhooks) | Data validation and signed webhook verification | MIT |
+| [Tailwind CSS](https://github.com/tailwindlabs/tailwindcss), [Vitest](https://github.com/vitest-dev/vitest) | Styling tooling and tests | MIT |
+| [TypeScript](https://github.com/microsoft/TypeScript) | Type checking | Apache-2.0 |
+| [Wrangler](https://github.com/cloudflare/workers-sdk) | Cloudflare Worker tooling | MIT OR Apache-2.0 |
+
+The homepage micro animations adapt [React Bits Folder Float](https://reactbits.dev/micro/folder-float) and [Status Mark](https://reactbits.dev/micro/status-mark) into SVG/CSS. React Bits uses **MIT + Commons Clause**, a source-available license with additional restrictions; the retained [upstream notice](src/components/REACT_BITS_LICENSE.md) explains them. The original components’ physics and animation packages were not added to the app.
+
+Cormorant Garamond and IBM Plex Sans are loaded through `next/font`; both use the SIL Open Font License. The Kwara State and KWASAA websites were visual references, not copied templates. Job-provider logos and feed data belong to their providers; [asset provenance](public/sources/README.md) is recorded separately from code licensing. Public job feeds use provider APIs rather than claiming scraped or independently verified employer data.
+
+## Current limits and next steps
+
+This is a hackathon prototype with working career flows, not a guarantee of employment. Job availability can change after a feed refresh; users should check the original listing. Employer salary data is shown only when the source supplies it, with currency and pay period preserved. A comprehensive salary benchmark dataset is not included.
+
+Voice input depends on browser support. AI and discovery quality depend on configured providers and the quality of the supplied evidence. Unverified vacancy submissions need review before public publication. Wider use will need sustained moderation, delivery monitoring, accessibility testing with jobseekers, and outcome research with local candidates and employers.
+
+## Keeping this README current
+
+Update the relevant sections whenever a flow, agent, service, setup command, dependency, or deployment requirement changes. Keep implemented behavior separate from planned work, retain third-party credits, and report verification honestly. Do not commit API keys, webhook secrets, CVs, or one-time codes to documentation.

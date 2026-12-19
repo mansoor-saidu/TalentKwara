@@ -30,10 +30,13 @@ next-env.d.ts
 data/*.sqlite*
 data/*.db*
 
-# Supabase CLI Local State
+# Supabase CLI & Cloudflare Wrangler Local State
 supabase/.branches/
 supabase/.temp/
 supabase/.env*
+.wrangler/
+.dev.vars
+.dev.vars.*
 
 # Design & Verification Harnesses
 .impeccable/

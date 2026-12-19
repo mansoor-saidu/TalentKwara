@@ -27,31 +27,31 @@ colors:
   backdrop: "#162d2555"
 typography:
   display:
-    fontFamily: "Geist, Arial, sans-serif"
+    fontFamily: "Cormorant Garamond, Georgia, serif"
     fontSize: "clamp(32px, 2.8vw, 43px)"
     fontWeight: 550
     lineHeight: 1.18
     letterSpacing: "-.045em"
   headline:
-    fontFamily: "Geist, Arial, sans-serif"
+    fontFamily: "Cormorant Garamond, Georgia, serif"
     fontSize: "28px"
     fontWeight: 550
     lineHeight: 1.25
     letterSpacing: "-.035em"
   title:
-    fontFamily: "Geist, Arial, sans-serif"
+    fontFamily: "Cormorant Garamond, Georgia, serif"
     fontSize: "20px"
     fontWeight: 600
     lineHeight: 1.25
     letterSpacing: "-.025em"
   body:
-    fontFamily: "Geist, Arial, sans-serif"
+    fontFamily: "IBM Plex Sans, Arial, sans-serif"
     fontSize: "16px"
     fontWeight: 400
     lineHeight: 1.55
     letterSpacing: "normal"
   label:
-    fontFamily: "Geist, Arial, sans-serif"
+    fontFamily: "IBM Plex Sans, Arial, sans-serif"
     fontSize: "14px"
     fontWeight: 550
     lineHeight: 1.4
@@ -131,7 +131,7 @@ The signature is a continuous profile-to-opportunity evidence trail. Opportunity
 **Key Characteristics:**
 
 - Calm forest and mint palette with restrained lime selection.
-- Geist interface typography and readable evidence-first lists.
+- Cormorant Garamond headings, IBM Plex Sans interface text and readable evidence-first lists.
 - Flat working surfaces, thin borders and selective floating depth.
 - Visible sample labels, confirmation steps and useful next actions.
 
@@ -165,9 +165,9 @@ The palette is a muted forest-and-paper system; frontmatter values are extracted
 
 ## Typography
 
-**Display and Body Font:** locally bundled Geist Sans, supplied through the Geist font package, with Arial and sans-serif fallbacks. The CSS variable is `--font-body`. No separate mono face is currently loaded. The declared Georgia document stack is not applied to the current CV preview.
+**Display and Body Font:** Cormorant Garamond for headings and IBM Plex Sans for interface text, self-hosted through `next/font`. IBM Plex Mono is available for data or code. The CV document keeps its own readable print styling.
 
-**Character:** clear, compact sans-serif typography with slightly tightened headings. The welcome heading carries the expressive scale; dense application data uses quieter sizes.
+**Character:** expressive but restrained serif headings pair with a clear sans-serif interface. Dense application data stays compact and easy to scan.
 
 ### Hierarchy
 
@@ -245,3 +245,35 @@ Notices combine an icon, written message and semantic tonal surface. Toasts floa
 - **Don't** use elevation on every resting panel.
 - **Don't** substitute unlabelled sample vacancies for live job evidence.
 - **Don't** assume a horizontal mobile navigation or an in-flow job-detail panel; neither is the current implementation.
+
+
+## Shared page spacing
+
+Public pages use a capped 1440px container with fluid desktop gutters (24–56px), 24px tablet gutters and 20px phone gutters. Page padding is 56px desktop, 40px tablet and 32px phone. Section padding is 80px, 64px and 48px respectively. Layout gaps are 48px, 32px and 24px; panel padding is 24px on desktop and tablet, 16px on phones. These values live in `src/app/_home/tokens.css`. Workspace header and content share `--workspace-gutter` (32px desktop, 24px tablet, 20px phone).
+
+
+## Public service directory redesign
+
+The public opening uses a forest green field (`#004d2c`) and an ivory service directory (`#fffefb`) with three flat rows. Cormorant Garamond headings and IBM Plex Sans controls remain the type pair. Supporting jobs use a pale green surface so source labels stay prominent. Public forms use 48px touch targets, 16px input text, compact 4px control corners and 8px working panels. Below 40rem, the header offers a native disclosure menu, the service directory stacks beneath the heading, and task pages become one column. Desktop composition uses two columns below a capped container; below 60rem those collapse.
+
+
+## Jobs and shared header
+
+`/jobs` is a public searchable directory with work arrangement filters and inline disclosure rows. Source review and sample labels remain visible before opening details; workspace matching requires sign-in. Public navigation links to all resume, skill and job routes, shows the active destination, and collapses to a native disclosure menu below 70rem. The shared header also appears on sign-in. Salary Index is linked as external salary research; no dataset has been imported or labeled as scraped.
+
+
+## KWASAA-inspired public header
+
+The shared public header takes its composition from https://kwasaa.ng/: a compact brand block at left, centered capsule navigation on desktop, and outlined posting plus solid green account actions at right. Career tools are grouped in a native disclosure panel. Below 70rem, the capsule becomes a circular menu button; phone layouts retain sign-in and place posting inside the menu. Escape and outside clicks close disclosures. TalentKwara keeps its own leaf identity and does not use KWASAA’s crest or official-agency claims.
+
+
+## Clean public surfaces
+
+Public sections now share the header’s light visual language: warm white (`#fffefb`) canvas, green (`#267b35`) actions, pale green (`#f2f7ef`) supporting surfaces and subdued dividers (`#dce5d7`). The homepage is a light two-column opening with a flat task directory rather than a solid green band. Public task panels use 16px corners, form fields 8–12px corners, and action buttons use pill shapes matching the header. Job filters sit directly on the page with no outer panel. Source logos, salary disclosure and review labels remain visible. Sign-in mode choices use two equal columns, including at 320px. The existing serif and sans-serif pairing is preserved.
+
+
+## Active career journey
+
+The workspace now groups its main navigation into My CV, Jobs, Follow-ups, and Learn skills. Progress, profile details, CV editor/exports, and job import remain within More tools. A focused CV page has local steps for experience, tailoring/download, and an application note; it does not repeat the five-flow menu. The learning intake is three progressive decisions: role, skill, practice time. Profile completeness is labelled as profile details and never used to imply job readiness. Conversation history is available in a disclosure.
+
+The public upload and get-resume pages complete tailoring and PDF download without account navigation. A candidate-entered role/skills brief is visibly distinct from a real job and cannot become an application destination. A real document preview and evidence ordering supply the visual emphasis. Native shares open a review draft with source information, not an auto-publish action. The civic green, Cormorant Garamond, and IBM Plex Sans system remains in use across public and workspace screens.

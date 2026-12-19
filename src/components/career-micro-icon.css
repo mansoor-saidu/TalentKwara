@@ -1,0 +1,55 @@
+/* Motion adapted from React Bits Folder Float (spring/lift) and Status Mark (path draw).
+   https://reactbits.dev/micro/folder-float
+   https://reactbits.dev/micro/status-mark
+   See REACT_BITS_LICENSE.md for the upstream license. */
+:root {
+  --career-spring: cubic-bezier(.34,1.57,.64,1);
+  --career-ease: cubic-bezier(.23,1,.32,1);
+  --career-open: 520ms;
+  --career-close: 312ms;
+}
+.tk-new-actions { border-top: 0; gap: 8px; }
+.tk-new-action { position: relative; border-bottom: 0; border-radius: 12px; padding-inline: 16px; text-decoration: none; transition: background-color 180ms ease; }
+.tk-new-action:hover, .tk-new-action:focus-visible { background: var(--civic-mist); text-decoration: none; }
+.tk-new-action .tk-new-action-icon { background: transparent; overflow: visible; }
+.tk-new-action-text { transition: transform var(--career-close) var(--career-ease); }
+.career-micro { display: grid; place-items: center; width: 40px; height: 40px; flex: none; }
+.career-micro svg { display: block; width: 40px; height: 40px; overflow: visible; }
+.career-micro .micro-paper { fill: var(--civic-white); opacity: 0; transform-origin: 20px 30px; transform: translateY(4px) scale(.7); transition: transform var(--career-close) var(--career-ease), opacity 160ms ease; }
+.career-micro .micro-cloud { transform-origin: center; }
+.career-micro .micro-upload-arrow { transition: transform var(--career-close) var(--career-ease); }
+.career-micro .micro-document { transform-origin: 20px 32px; transition: transform var(--career-close) var(--career-ease); }
+.career-micro .micro-draw { stroke-dasharray: 1; stroke-dashoffset: 0; }
+.career-micro .micro-spark { opacity: 0; transform-origin: 32px 26px; transform: scale(.4) rotate(-45deg); transition: transform var(--career-close) var(--career-ease), opacity 160ms ease; }
+.career-micro .micro-target, .career-micro .micro-target-inner { transform-origin: 20px 20px; }
+.career-micro .micro-target-arrow { opacity: 0; transform: translate(6px,-6px); transition: transform var(--career-close) var(--career-ease), opacity 160ms ease; }
+@media (prefers-reduced-motion: no-preference) {
+  .tk-new-action:focus-visible .tk-new-action-text { transform: translateX(4px); }
+  .tk-new-action:focus-visible .micro-paper-back { opacity: .65; transform: translate(-4px,-8px) rotate(-14deg) scale(.7); transition-duration: var(--career-open); transition-timing-function: var(--career-spring); }
+  .tk-new-action:focus-visible .micro-paper-front { opacity: 1; transform: translate(5px,-5px) rotate(12deg) scale(.7); transition-duration: var(--career-open); transition-timing-function: var(--career-spring); }
+  .tk-new-action:focus-visible .micro-upload-arrow { transform: translateY(-3px); }
+  .tk-new-action:focus-visible .micro-document { transform: rotate(-6deg) translateY(-2px); transition-duration: var(--career-open); transition-timing-function: var(--career-spring); }
+  .tk-new-action:focus-visible .micro-spark { opacity: 1; transform: scale(1) rotate(0); transition-duration: var(--career-open); transition-timing-function: var(--career-spring); }
+  .tk-new-action:focus-visible .micro-draw { animation: career-line-draw 440ms var(--career-ease) both; }
+  .tk-new-action:focus-visible .micro-line-two { animation-delay: 70ms; }.tk-new-action:focus-visible .micro-line-three { animation-delay: 140ms; }
+  .tk-new-action:focus-visible .micro-target { animation: career-target-settle 520ms var(--career-ease) both; }
+  .tk-new-action:focus-visible .micro-target-arrow { opacity: 1; transform: translate(0); transition-duration: var(--career-open); transition-timing-function: var(--career-spring); }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .tk-new-action:hover .tk-new-action-text { transform: translateX(4px); }
+  .tk-new-action:hover .micro-paper-back { opacity: .65; transform: translate(-4px,-8px) rotate(-14deg) scale(.7); transition-duration: var(--career-open); transition-timing-function: var(--career-spring); }
+  .tk-new-action:hover .micro-paper-front { opacity: 1; transform: translate(5px,-5px) rotate(12deg) scale(.7); transition-duration: var(--career-open); transition-timing-function: var(--career-spring); }
+  .tk-new-action:hover .micro-upload-arrow { transform: translateY(-3px); }
+  .tk-new-action:hover .micro-document { transform: rotate(-6deg) translateY(-2px); transition-duration: var(--career-open); transition-timing-function: var(--career-spring); }
+  .tk-new-action:hover .micro-spark { opacity: 1; transform: scale(1) rotate(0); transition-duration: var(--career-open); transition-timing-function: var(--career-spring); }
+  .tk-new-action:hover .micro-draw { animation: career-line-draw 440ms var(--career-ease) both; }
+  .tk-new-action:hover .micro-line-two { animation-delay: 70ms; }.tk-new-action:hover .micro-line-three { animation-delay: 140ms; }
+  .tk-new-action:hover .micro-target { animation: career-target-settle 520ms var(--career-ease) both; }
+  .tk-new-action:hover .micro-target-arrow { opacity: 1; transform: translate(0); transition-duration: var(--career-open); transition-timing-function: var(--career-spring); }
+}
+@keyframes career-line-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes career-target-settle { 0% { transform: scale(1); } 30% { transform: scale(.88) rotate(-8deg); } 65% { transform: scale(1.08) rotate(3deg); } 100% { transform: scale(1); } }
+@media (max-width: 40rem) { .tk-new-action { padding-inline: 8px; }.career-micro, .career-micro svg { width: 36px; height: 36px; } }
+@media (prefers-reduced-motion: reduce) {
+  .tk-new-action .career-micro *, .tk-new-action .tk-new-action-text, .tk-new-action-arrow { animation: none !important; transition: none !important; transform: none !important; }
+}

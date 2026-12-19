@@ -9,7 +9,7 @@
   --amber: #805718; --amber-bg: #fcf3df; --blue: #3b5a81; --blue-bg: #edf2f9;
   --danger: #a93636; --danger-bg: #fdf0ed; --peach: #f7ede2; --peach-ink: #986238;
   --lavender: #eeecf6; --lavender-ink: #6c5b8b; --backdrop: #162d2555;
-  --shadow: 0 12px 40px #142d251c; --font-body: var(--font-geist-sans), Arial, sans-serif;
+  --shadow: 0 12px 40px #142d251c; --font-body: var(--font-ibm-plex-sans), Arial, sans-serif;
   --font-document: Georgia, "Times New Roman", serif; --radius: 12px;
 }
 * { box-sizing: border-box; }
@@ -28,6 +28,7 @@ input, textarea { caret-color: var(--green); }
 input::placeholder, textarea::placeholder { color: var(--muted); opacity: .9; }
 h1, h2, h3, h4, p { margin: 0; }
 h1, h2, h3, h4 { line-height: 1.25; letter-spacing: -.025em; font-weight: 600; overflow-wrap: break-word; min-width: 0; }
+h1, h2, h3 { font-family: var(--font-cormorant-garamond), Georgia, serif; }
 h1 { font-size: 31px; } h2 { font-size: 20px; } h3 { font-size: 16px; } h4 { font-size: 15px; }
 small { font-size: 13px; line-height: 1.5; }
 svg { flex-shrink: 0; }
@@ -220,3 +221,23 @@ details summary { cursor: pointer; color: var(--green); font-size: 13px; font-we
 .application-role h2 { margin: 0; }
 .application-role small { margin-top: 8px; }
 @media (max-width: 600px) { .application-role { min-width: 100%; } .application-main > select { margin-left: 0; width: min(175px, 54%); } .application-main > .text-button { margin-left: auto; } }
+
+/* Post-upload compact intake bar in ProfileEditor */
+.intake-compact-panel { display: flex; flex-direction: column; gap: 16px; padding: 20px 24px; }
+.intake-compact-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+.intake-compact-copy { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.intake-compact-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.intake-compact-head h2 { font-size: 20px; margin: 0; }
+.intake-compact-copy > .muted { margin: 0; font-size: 14px; }
+.intake-notes-details { border-top: 1px solid var(--border); padding-top: 8px; }
+.intake-notes-body { padding-top: 12px; }
+
+/* Shared workspace gutters keep the header and each working surface aligned. */
+.topbar { padding-inline: var(--workspace-gutter); }
+.main-content { padding: var(--page-pad) var(--workspace-gutter) 0; }
+.panel { padding: var(--panel-pad); }
+@media (max-width: 600px) {
+  .topbar { padding-inline: var(--workspace-gutter); }
+  .main-content { padding: 24px var(--workspace-gutter) 0; }
+  .panel, .settings-layout > .panel { padding: var(--panel-pad); }
+}

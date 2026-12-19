@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { User } from "@supabase/supabase-js";
-import { Leaf } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, FilePlus2, FileText, Leaf, Mic2, MoveUpRight, Play, Sparkles, Target, UploadCloud } from "lucide-react";
 import { ConversationalDesk, type ConversationAdapter } from "./conversation-desk";
 import { learningShortcuts, type LearningResponse } from "@/lib/learning";
 import {
@@ -18,6 +18,13 @@ import {
   type Profile,
 } from "@/lib/schemas";
 import { createClient } from "@/lib/supabase/client";
+import { ShareJobHelp } from "./share-job-help";
+import { PasteButton } from "./paste-button";
+import { CareerMicroIcon } from "./career-micro-icon";
+import { PublicHeader } from "./public-header";
+import { PublicJobs } from "./public-jobs";
+import type { JobFeedStatus } from "@/lib/job-sources";
+import { matchJob } from "@/lib/matching";
 import {
   fetchSupabaseWorkspace,
   findLearningWithSupabase,
@@ -31,61 +38,16 @@ import {
   writeLocalDraft,
 } from "@/lib/supabase/workspace-client";
 
-const FLOW_PREVIEWS: {
-  id: ConversationFlow;
-  tab: string;
-  heading: string;
-  summary: string;
-  deskAsk: string;
-  candidateReply: string;
-  artifact: string;
-}[] = [
-  {
-    id: "profile",
-    tab: "Profile intake",
-    heading: "Informal work counts when stated plainly",
-    summary: "Upload a PDF or answer six short questions on skills, SIWES, NYSC, or shop work.",
-    deskAsk: "Tell me one real task where you used Microsoft Excel.",
-    candidateReply: "Recorded daily stock at our family store in Tanke.",
-    artifact: "Saved to confirmed profile with zero invented metrics.",
-  },
-  {
-    id: "import",
-    tab: "Vacancy check",
-    heading: "Turn a forwarded post into checked facts",
-    summary: "Paste a WhatsApp post, web link, or flyer and verify every destination.",
-    deskAsk: "Does careers@example.com match the email on the flyer?",
-    candidateReply: "Yes, confirmed against the posted announcement.",
-    artifact: "Added to your opportunities with verbatim source quote.",
-  },
-  {
-    id: "tailor",
-    tab: "CV tailoring",
-    heading: "Reorder your strongest proof honestly",
-    summary: "Confirmed relevant skills move up on your A4 PDF while gaps stay visible.",
-    deskAsk: "This role asks for Figma. Have you used it in real work?",
-    candidateReply: "Not yet, keep my CV strictly to Canva.",
-    artifact: "Generated A4 PDF archived in private Supabase Storage.",
-  },
-  {
-    id: "apply",
-    tab: "Application note",
-    heading: "Draft your cover note and checklist",
-    summary: "Prepare a clear message from your overlapping skills and send it yourself.",
-    deskAsk: "Add one sentence on why this Ilorin schedule works for you.",
-    candidateReply: "I live near Challenge and can start morning shifts immediately.",
-    artifact: "Tracked under My applications as preparing.",
-  },
-  {
-    id: "learn",
-    tab: "Skill coaching",
-    heading: "Pair each gap with a practical proof task",
-    summary: "Get verified tutorial searches alongside a one-week task you can build.",
-    deskAsk: "How much practice time can you spare for Figma this week?",
-    candidateReply: "Thirty minutes each evening.",
-    artifact: "Assigned a two-screen mobile layout exercise.",
-  },
-];
+type SpeechRecognizer = {
+  lang: string;
+  continuous: boolean;
+  interimResults: boolean;
+  onresult: ((event: { results: ArrayLike<ArrayLike<{ transcript: string }>>; resultIndex: number }) => void) | null;
+  onerror: (() => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+};
 
 async function localJsonApi<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, {
@@ -100,7 +62,9 @@ async function localJsonApi<T>(url: string, init?: RequestInit): Promise<T> {
   return body;
 }
 
-export function HomePage({ initialJobs }: { initialJobs: Job[] }) {
+export type CareerJourney = "upload" | "get" | "gap" | "post";
+
+export function HomePage({ initialJobs, journey = null, jobsPage = false, feedSources = [], initialImportUrl = "", initialImportText = "", initialJobId }: { initialJobs: Job[]; journey?: CareerJourney | null; jobsPage?: boolean; feedSources?: JobFeedStatus[]; initialImportUrl?: string; initialImportText?: string; initialJobId?: string }) {
   const router = useRouter();
   const supabase = useMemo(() => createClient(), []);
 
@@ -109,9 +73,21 @@ export function HomePage({ initialJobs }: { initialJobs: Job[] }) {
   const [jobs, setJobs] = useState<Job[]>(initialJobs);
   const [leads, setLeads] = useState<Lead[]>([]);
   const [applications, setApplications] = useState<Application[]>([]);
-  const [targetJob, setTargetJob] = useState<Job | null>(initialJobs[0] || null);
-  const [previewFlow, setPreviewFlow] = useState<ConversationFlow>("profile");
-  const [deskFlow, setDeskFlow] = useState<ConversationFlow>("profile");
+  const [targetJob, setTargetJob] = useState<Job | null>(initialJobs.find(job => job.id === initialJobId) || initialJobs[0] || null);
+  const [hasCv, setHasCv] = useState<boolean | null>(null);
+  const [uploadTask, setUploadTask] = useState<"tailor" | "enhance" | "match">("tailor");
+  const [targetRole, setTargetRole] = useState("");
+  const [salaryRange, setSalaryRange] = useState("");
+  const [voiceNotes, setVoiceNotes] = useState("");
+  const [listening, setListening] = useState(false);
+  const [voiceBusy, setVoiceBusy] = useState(false);
+  const [voiceError, setVoiceError] = useState("");
+  const [roleNotice, setRoleNotice] = useState("");
+  const [intakeRevision, setIntakeRevision] = useState(0);
+  const [deskFlow, setDeskFlow] = useState<ConversationFlow | null>(null);
+  const deskRef = useRef<HTMLDivElement>(null);
+  function continueInDesk(flow: ConversationFlow = "tailor") { setDeskFlow(flow); setIntakeRevision(value => value + 1); deskRef.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "start" }); }
+  const recognitionRef = useRef<{ stop: () => void } | null>(null);
 
   useEffect(() => {
     const local = readLocalDraft();
@@ -126,7 +102,7 @@ export function HomePage({ initialJobs }: { initialJobs: Job[] }) {
       const ws = await fetchSupabaseWorkspace(supabase, data.user.id).catch(() => null);
       if (mounted && ws) {
         setProfile(ws.workspace.profile);
-        setJobs([...ws.workspace.jobs, ...ws.sampleJobs]);
+        setJobs([...initialJobs, ...ws.workspace.jobs].filter((job, index, list) => !job.isDemo && list.findIndex(item => item.id === job.id) === index));
         setLeads(ws.workspace.leads);
         setApplications(ws.workspace.applications);
       }
@@ -246,6 +222,16 @@ export function HomePage({ initialJobs }: { initialJobs: Job[] }) {
         searchedAt: null,
       }));
     },
+    onDownloadCv: async (jobId?: string, target?: { role: string; skills: string[] }) => {
+      const response = await fetch("/api/cv", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ jobId, target }) });
+      if (!response.ok) { const result = await response.json(); throw new Error(result.error || "Your PDF could not be created. Please try again."); }
+      const url = URL.createObjectURL(await response.blob());
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `${profile.name.replace(/[^a-zA-Z0-9-]/g, "-") || "TalentKwara"}-CV.pdf`;
+      document.body.appendChild(link); link.click(); link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    },
     onPersistConversation: async (rec: Omit<ConversationRecord, "id" | "updatedAt">) => {
       if (supabase && user) {
         await upsertConversationInSupabase(supabase, user.id, rec);
@@ -275,292 +261,133 @@ export function HomePage({ initialJobs }: { initialJobs: Job[] }) {
     onRequestSignIn: () => router.push("/login"),
   };
 
-  const activePreview =
-    FLOW_PREVIEWS.find((item) => item.id === previewFlow) || FLOW_PREVIEWS[0];
-  const boardRows = initialJobs
-    .filter((j) => j.eligibleCountries.includes("Nigeria") && j.id !== "sample-va")
-    .slice(0, 4);
+  const boardRows = jobs.filter((job) => job.eligibleCountries.includes("Nigeria") && job.status !== "closed").slice(0, 4);
+  const skillMatches = profile.confirmed ? boardRows.map((job) => matchJob(profile, job)) : [];
+  const gapSkills = [...new Set(skillMatches.flatMap((match) => match.missing))].slice(0, 5);
+  const commonSkills = [...new Set(boardRows.flatMap((job) => job.requiredSkills))].slice(0, 5);
+
+  function toggleVoice() {
+    if (listening) { recognitionRef.current?.stop(); return; }
+    const browser = window as Window & { SpeechRecognition?: new () => SpeechRecognizer; webkitSpeechRecognition?: new () => SpeechRecognizer };
+    const Constructor = browser.SpeechRecognition || browser.webkitSpeechRecognition;
+    if (!Constructor) { setVoiceError("Voice input is unavailable in this browser. Type your answer below instead."); return; }
+    const recognition = new Constructor();
+    recognition.lang = "en-NG";
+    recognition.continuous = true;
+    recognition.interimResults = false;
+    recognition.onresult = (event) => {
+      const words = Array.from(event.results).slice(event.resultIndex).map((result) => result[0]?.transcript || "").join(" ");
+      setVoiceNotes((current) => `${current} ${words}`.trim());
+    };
+    recognition.onerror = () => setVoiceError("The microphone stopped. You can keep typing your answer.");
+    recognition.onend = () => setListening(false);
+    recognitionRef.current = recognition;
+    setVoiceError("");
+    recognition.start();
+    setListening(true);
+  }
+
+  async function useVoiceNotes() {
+    if (!voiceNotes.trim()) { setVoiceError("Add a few details about your work or skills first."); return; }
+    setVoiceBusy(true);
+    setVoiceError("");
+    try {
+      const result = await adapter.onParseProfile({ text: voiceNotes });
+      await adapter.onSaveProfile({ ...profile, ...result.profile, confirmed: false });
+      setIntakeRevision((current) => current + 1);
+    } catch (error) {
+      setVoiceError((error as Error).message);
+    } finally { setVoiceBusy(false); }
+  }
+
+  async function saveTargetRole() {
+    const role = targetRole.trim();
+    if (!role) { setRoleNotice("Type a role first."); return; }
+    try {
+      await adapter.onSaveProfile({ ...profile, targetRoles: [role, ...profile.targetRoles.filter((item) => item.toLowerCase() !== role.toLowerCase())].slice(0, 10) });
+      setRoleNotice("Role saved. Confirm your CV facts before tailoring a PDF.");
+      setIntakeRevision((current) => current + 1);
+    } catch (error) { setRoleNotice((error as Error).message); }
+  }
 
   return (
-    <div>
-      <a href="#main-desk" className="tk-skip">
-        Skip to Career Desk
-      </a>
+    <div className={`tk-new-home ${journey ? "tk-task-page" : "tk-landing-page"}`}>
+      <a href="#main-content" className="tk-skip">Skip to main content</a>
+      <PublicHeader signedIn={Boolean(user)} />
+      <main id="main-content">
+        {jobsPage && <PublicJobs jobs={jobs} sources={feedSources} />}
+        {!journey && !jobsPage && <>
+        <section className="tk-new-hero" aria-labelledby="home-title">
+          <div className="container tk-new-hero-inner">
+            <div className="tk-new-hero-copy">
 
-      <header className="tk-nav-slab">
-        <div className="container tk-nav-inner">
-          <Link href="/" className="tk-wordmark" aria-label="TalentKwara home">
-            <span className="tk-wordmark-mark" aria-hidden="true">
-              <Leaf size={18} strokeWidth={2.2} aria-hidden="true" />
-            </span>
-            <span>TalentKwara</span>
-          </Link>
-
-          <nav className="tk-nav-links" aria-label="Primary">
-            <a href="#flows" className="tk-nav-link tk-nav-hide-mobile">
-              Guided flows
-            </a>
-            <a href="#board" className="tk-nav-link tk-nav-hide-mobile">
-              Vacancy board
-            </a>
-            <Link
-              href={user ? "/app#settings" : "/login"}
-              className="tk-nav-link tk-nav-hide-mobile"
-            >
-              {user ? "Account synced" : "Sign in"}
-            </Link>
-            <Link href="/app" className="tk-nav-cta">
-              Career Desk
-            </Link>
-          </nav>
-        </div>
-      </header>
-
-      <main id="main-desk">
-        {/* Section 1: Hero (Counter posture with live conversational intake) */}
-        <section className="tk-hero">
-          <div className="container tk-hero-grid">
-            <div className="tk-hero-copy">
-              <h1>Honest CVs from real work.</h1>
-              <p className="lead">
-                Turn shop work, SIWES, or formal roles into Kwara job matches.
-              </p>
-              <div className="tk-hero-actions">
-                <button
-                  type="button"
-                  className="tk-btn-primary"
-                  onClick={() => {
-                    setDeskFlow("profile");
-                    const el = document.querySelector<HTMLElement>(
-                      "#desk-intake button, #desk-intake input",
-                    );
-                    el?.focus();
-                  }}
-                >
-                  Start guided profile
-                </button>
-                <Link href="/app" className="tk-btn-outline">
-                  Open workspace
-                </Link>
-              </div>
+              <h1 id="home-title">Your experience.<br /><span>Your next opportunity.</span></h1>
+              <p>Tailor your CV, find relevant jobs, and build the skills to move forward.</p><div className="tk-hero-cta"><Link href="/upload-resume">Tailor my CV <ArrowUpRight size={18} aria-hidden="true" /></Link><Link href="/jobs">Find jobs</Link></div>
+              <div className="tk-new-hero-note"><span className="tk-new-note-rule" />Made for talent in Kwara and beyond.</div>
             </div>
-
-            <div id="desk-intake" className="tk-hero-stage">
-              <ConversationalDesk
-                adapter={adapter}
-                initialFlow={deskFlow}
-                compact={true}
-                showFlowTabs={true}
-              />
-            </div>
-          </div>
-        </section>
-
-        {/* Section 2: Switcher (Five conversational flows) */}
-        <section id="flows" className="tk-section">
-          <div className="container">
-            <div className="tk-head-split">
-              <h2>One question at a time.</h2>
-              <p className="lead">
-                Pick any task to preview the exact questions TalentKwara asks.
-              </p>
-            </div>
-
-            <div
-              className="tk-switcher-tabs"
-              role="tablist"
-              aria-label="Conversational workflow previews"
-            >
-              {FLOW_PREVIEWS.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={previewFlow === item.id}
-                  className="tk-switcher-tab"
-                  onClick={() => setPreviewFlow(item.id)}
-                >
-                  {item.tab}
-                </button>
-              ))}
-            </div>
-
-            <div className="tk-switcher-panel" role="tabpanel">
-              <div className="tk-switcher-copy">
-                <div>
-                  <h3>{activePreview.heading}</h3>
-                  <p>{activePreview.summary}</p>
-                </div>
-                <Link href={`/app?flow=${activePreview.id}`} className="tk-btn-outline">
-                  Run {activePreview.tab.toLowerCase()}
-                </Link>
-              </div>
-
-              <div className="tk-dialogue-sample">
-                <div className="tk-sample-turn">
-                  <span className="tk-sample-who">Career Desk</span>
-                  <p className="tk-sample-text">{activePreview.deskAsk}</p>
-                </div>
-                <div className="tk-sample-turn">
-                  <span className="tk-sample-who">Candidate</span>
-                  <p className="tk-sample-text">{activePreview.candidateReply}</p>
-                </div>
-                <p className="tk-sample-result">{activePreview.artifact}</p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Section 3: Kwara Noticeboard Table (live rows from Supabase) */}
-        <section id="board" className="tk-section-generous">
-          <div className="container">
-            <div className="tk-head-split">
-              <h2>On the Kwara noticeboard.</h2>
-              <p className="lead">
-                Live Supabase rows, marked sample until you import.
-              </p>
-            </div>
-
-            <div className="tk-board-wrap">
-              <table className="tk-table">
-                <caption className="visually-hidden">
-                  Illustrative Kwara and Nigeria remote vacancies
-                </caption>
-                <thead>
-                  <tr>
-                    <th scope="col">Role</th>
-                    <th scope="col">Place</th>
-                    <th scope="col">Skills</th>
-                    <th scope="col">Pay</th>
-                    <th scope="col">Fit</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {boardRows.map((job) => (
-                    <tr key={job.id}>
-                      <td>
-                        <span className="tk-role-name">{job.title}</span>
-                        <span className="tk-role-sub">
-                          {job.company} ({job.isDemo ? "sample" : "imported"})
-                        </span>
-                      </td>
-                      <td>
-                        <span>{job.location}</span>
-                      </td>
-                      <td>
-                        <span>{job.requiredSkills.slice(0, 2).join(", ")}</span>
-                      </td>
-                      <td className="num">
-                        <span className="tk-badge">{job.salary}</span>
-                      </td>
-                      <td>
-                        <Link
-                          href={`/app?flow=tailor&job=${encodeURIComponent(job.id)}`}
-                          className="tk-table-link"
-                        >
-                          Check fit
-                        </Link>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
-        {/* Section 4: Statement Band */}
-        <section className="tk-statement-band">
-          <div className="container">
-            <div className="tk-statement-body">
-              <p className="tk-statement-quote">
-                We reorder what you have actually done and name what is missing, because an honest CV survives the interview.
-              </p>
-              <p className="lead">
-                Confirmed facts stay distinct from AI suggestions, and you decide when to send.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        {/* Section 5: Rows (Supabase & Evidence Architecture) */}
-        <section className="tk-section-generous">
-          <div className="container">
-            <div className="tk-head-stack">
-              <h2>Built to protect your record.</h2>
-            </div>
-
-            <div className="tk-rows">
-              <div className="tk-row">
-                <h3>Row-level security</h3>
-                <p>
-                  Your profile, imported leads, and CV snapshots belong solely to your signed-in Supabase account.
-                </p>
-              </div>
-              <div className="tk-row">
-                <h3>Source quotes kept</h3>
-                <p>
-                  Every imported WhatsApp post, web listing, or flyer retains its verbatim evidence for review.
-                </p>
-              </div>
-              <div className="tk-row">
-                <h3>Private file buckets</h3>
-                <p>
-                  Uploaded CVs, flyers, and generated A4 PDFs stay isolated inside user-scoped Supabase Storage folders.
-                </p>
-              </div>
-              <div className="tk-row">
-                <h3>Hourly expiry checks</h3>
-                <p>
-                  Scheduled Postgres jobs close passed deadlines automatically so expired vacancies step aside.
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Section 6: Closing Action Band */}
-        <section className="tk-close-band">
-          <div className="container tk-close-inner">
-            <h2>Bring what you have done.</h2>
-            <div className="tk-close-actions">
-              <Link href="/app?flow=profile" className="tk-btn-on-dark">
-                Start in conversation
+            <div className="tk-new-actions" aria-label="Choose how to begin">
+              <Link href="/upload-resume" className="tk-new-action tk-new-action-primary">
+                <span className="tk-new-action-icon"><CareerMicroIcon kind="upload" /></span>
+                <span className="tk-new-action-text"><strong>Upload resume</strong><small>Already have a CV? Make it work harder.</small></span>
+                <span className="tk-new-action-arrow"><ArrowUpRight size={24} /></span>
               </Link>
-              <Link href="/login" className="tk-btn-ghost-dark">
-                Sign in with email
+              <Link href="/get-resume" className="tk-new-action">
+                <span className="tk-new-action-icon"><CareerMicroIcon kind="resume" /></span>
+                <span className="tk-new-action-text"><strong>Get a resume</strong><small>Start from your experience, even without a CV.</small></span>
+                <span className="tk-new-action-arrow"><ArrowUpRight size={24} /></span>
               </Link>
+              <Link href="/close-skill-gap" className="tk-new-action">
+                <span className="tk-new-action-icon"><CareerMicroIcon kind="skills" /></span>
+                <span className="tk-new-action-text"><strong>Close skill gap</strong><small>Find the next skill worth learning.</small></span>
+                <span className="tk-new-action-arrow"><ArrowUpRight size={24} /></span>
+              </Link>
+              <p className="tk-new-actions-foot">No account needed to begin <ArrowDownRight size={15} /></p>
             </div>
           </div>
+          <div className="tk-new-speedline"><span>Talent is in Kwara. Opportunity should be too.</span></div>
         </section>
+        </>}
+
+        {journey && <section className="tk-new-journey" aria-labelledby="journey-title">
+          <div className="container tk-new-journey-grid">
+            <div className="tk-new-journey-intro">
+              <Link href="/" className="tk-new-back">All options</Link>
+              <h2 id="journey-title">{journey === "post" ? "Share an opportunity." : journey === "upload" ? "A CV for your next role." : journey === "get" ? "Let's build your CV." : "Your next skill, made clear."}</h2>
+              <p>{journey === "post" ? "Bring a job link, post, flyer or video. Review the details before saving. No account needed." : journey === "upload" ? "Upload your CV, confirm your experience, and tailor a PDF for the role you want. No sign-in needed." : journey === "get" ? "Start with an old CV or answer a few questions. Edit your details before exporting a PDF." : "Compare your confirmed skills with job requirements and choose a practical next step."}</p>
+              {journey !== "post" && <ol className="tk-journey-progress" aria-label="Your career journey"><li aria-current={!profile.confirmed ? "step" : undefined}><span>1</span>Confirm your experience</li><li aria-current={profile.confirmed ? "step" : undefined}><span>2</span>{journey === "gap" ? "Choose a skill" : "Tailor & download"}</li><li><span>3</span>{journey === "gap" ? "Practise with a purpose" : "Find your next role"}</li></ol>}
+              {journey === "upload" && profile.confirmed && <div className="tk-new-task-list" role="group" aria-label="What to do with your CV">
+                {([
+                  ["tailor", "Tailor for a role", "Bring relevant, real experience to the front."],
+                  ["enhance", "Enhance the wording", "Review wording and keep your facts accurate."],
+                  ["match", "Match with jobs", "See relevant openings once your CV is confirmed."],
+                ] as const).map(([id, title, detail]) => <button type="button" key={id} className={uploadTask === id ? "is-selected" : ""} aria-pressed={uploadTask === id} onClick={() => setUploadTask(id)}><strong>{title}</strong><span>{detail}</span></button>)}
+                {uploadTask === "tailor" && <label className="tk-new-field">Role you want<input value={targetRole} onChange={(event) => setTargetRole(event.target.value)} placeholder="e.g. Customer support specialist" /><span>Use this when reviewing your CV. The PDF only uses facts you confirm.</span></label>}
+                {uploadTask === "tailor" && <div className="tk-new-role-save"><button type="button" onClick={() => void saveTargetRole()}>Save target role</button><span role="status">{roleNotice}</span></div>}
+                {uploadTask === "enhance" && <p className="tk-new-inline-note">Use the resume desk to review the wording and download your PDF. Your original experience stays yours.</p>}
+                {uploadTask === "match" && <p className="tk-new-inline-note">Confirm your CV to compare it with available job requirements.</p>}
+              </div>}
+              {journey === "get" && <div className="tk-new-choice"><p>Do you have an older CV?</p><div><button type="button" aria-pressed={hasCv === true} onClick={() => setHasCv(true)}>Yes, I have one</button><button type="button" aria-pressed={hasCv === false} onClick={() => setHasCv(false)}>No, start fresh</button></div>{hasCv === false && <div className="tk-new-voice"><div className="tk-field-heading"><label htmlFor="voice-notes">Tell us what work you have done, the tools you use, and the role you want.</label><PasteButton label="experience notes" onPaste={setVoiceNotes} /></div><textarea id="voice-notes" value={voiceNotes} onChange={(event) => setVoiceNotes(event.target.value)} placeholder="I worked in a shop, managed stock and helped customers..." rows={4} /><div><button type="button" onClick={toggleVoice} aria-pressed={listening}><Mic2 size={17} /> {listening ? "Stop recording" : "Use microphone"}</button><button type="button" onClick={() => void useVoiceNotes()} disabled={voiceBusy}>{voiceBusy ? "Reading your notes..." : "Use my answers"}</button></div>{voiceError && <p role="alert">{voiceError}</p>}<small>Review and edit the extracted facts in the Resume Desk before confirming.</small></div>}</div>}
+              {journey === "gap" && <div className="tk-new-gap-fields"><label className="tk-new-field">Target salary range<input value={salaryRange} onChange={(event) => setSalaryRange(event.target.value)} placeholder="e.g. ₦150,000–₦250,000 per month" /><span>Use this to compare listings. Salary availability varies by role.</span></label>{gapSkills.length > 0 && <div className="tk-new-gap-results"><strong>Skills to learn for your matched roles</strong><ul>{gapSkills.map((skill) => <li key={skill}>{skill}</li>)}</ul></div>}{commonSkills.length > 0 && <div className="tk-new-gap-results"><strong>Common skills in current listings</strong><ul>{commonSkills.map((skill) => <li key={skill}>{skill}</li>)}</ul></div>}</div>}
+              {journey === "upload" && profile.confirmed && (uploadTask === "match" ? <Link className="tk-new-next" href="/jobs">Explore jobs <MoveUpRight size={17} /></Link> : <button type="button" className="tk-new-next" onClick={() => continueInDesk("tailor")}>Tailor and download PDF <MoveUpRight size={17} /></button>)}
+              {journey === "get" && profile.confirmed && <div className="tk-new-finish-actions"><button type="button" className="tk-new-next" onClick={() => continueInDesk("tailor")}>Edit and download your PDF <MoveUpRight size={17} /></button><Link href="/login">Optional: save across devices</Link></div>}
+              {journey === "gap" && profile.confirmed && <button type="button" className="tk-new-next" onClick={() => continueInDesk("learn")}>Choose a learning step <MoveUpRight size={17} /></button>}
+
+            </div>
+            {(journey !== "get" || hasCv !== null || Boolean(profile.name)) && <div className="tk-new-desk-shell" ref={deskRef}><div className="tk-new-desk-top"><span>{journey === "post" ? "Job link review" : journey === "gap" ? "Skill guide" : "Resume desk"}</span><span>{initialImportUrl || initialImportText ? "Shared draft: review before importing" : "No signup to start"}</span></div><ConversationalDesk key={`${journey}-${intakeRevision}`} adapter={adapter} initialFlow={deskFlow || (journey === "post" ? "import" : profile.confirmed ? journey === "gap" ? "learn" : "tailor" : "profile")} initialImportMode={journey === "post" && (initialImportUrl || !initialImportText) ? "url" : "text"} initialImportUrl={initialImportUrl} initialImportText={initialImportText} compact={true} showFlowTabs={false} />{journey === "post" && <ShareJobHelp />}</div>}
+              <div className="tk-journey-help"><strong>{journey === "post" ? "Review before publishing" : "Your work, your pace"}</strong><p>{journey === "post" ? "Keep the original source. Some openings need admin review before appearing publicly." : "Work here without an account. Sign in only when you want to keep everything across devices."}</p></div>
+          </div>
+        </section>}
+
+        {journey && journey !== "post" && <nav className="container tk-journey-next" aria-label="Continue your career journey"><div><strong>Keep moving forward.</strong><p>Your CV is one part of the journey.</p></div><Link href="/jobs">Find jobs <ArrowUpRight size={17} /></Link><Link href="/app#applications">Follow up applications <ArrowUpRight size={17} /></Link><Link href="/close-skill-gap">Learn a skill <ArrowUpRight size={17} /></Link></nav>}
+        {!journey && !jobsPage && <>
+        <section id="how-it-works" className="tk-new-process"><div className="container"><div className="tk-new-section-head"><h2>From where you are to what’s next.</h2><p>One clear step at a time, with your real experience at the centre.</p></div><div className="tk-new-process-grid"><div><span className="tk-new-step">01</span><FileText size={29} /><h3>Bring your story</h3><p>Upload a CV or talk through the work you’ve done.</p></div><div><span className="tk-new-step">02</span><Sparkles size={29} /><h3>Make it sharper</h3><p>Review suggested wording, then confirm every claim.</p></div><div><span className="tk-new-step">03</span><Target size={29} /><h3>Move with purpose</h3><p>Find a role, export your CV, or learn a missing skill.</p></div></div></div></section>
+
+        <section id="jobs" className="tk-new-jobs"><div className="container"><div className="tk-new-section-head"><h2>Find your next opportunity.</h2><p>Browse roles, check the source, and see which skills employers need.</p></div><Link href="/jobs" className="tk-new-all-jobs">Browse jobs <ArrowUpRight size={17} /></Link></div></section>
+
+        <section id="post-job" className="tk-new-post"><div className="container tk-new-post-inner"><div><div className="tk-new-post-icon"><Play size={21} fill="currentColor" /></div><h2>Know about an opening?</h2><p>Add the text, link, flyer or video, then check the job details.</p></div><div className="tk-new-post-actions"><Link href="/post-job" className="tk-new-post-button">Post a job listing <ArrowUpRight size={19} /></Link><span>Some openings may need admin review before appearing publicly.</span></div></div></section>
+        </>}
       </main>
-
-      {/* Footer: Letter Close */}
-      <footer className="tk-footer">
-        <div className="container tk-footer-letter">
-          <div className="tk-signoff">
-            <p className="tk-signoff-line">From the Career Desk in Ilorin, Kwara State.</p>
-            <p className="tk-colophon">
-              Sample roles and sample candidates are labelled for demonstration. TalentKwara never charges application fees or submits applications on your behalf.
-            </p>
-          </div>
-
-          <nav className="tk-footer-nav" aria-label="Footer">
-            <Link href="/app" className="tk-nav-link">
-              Workspace
-            </Link>
-            <Link href="/app?flow=import" className="tk-nav-link">
-              Import vacancy
-            </Link>
-            <Link href="/app?flow=tailor" className="tk-nav-link">
-              CV studio
-            </Link>
-            <Link href="/login" className="tk-nav-link">
-              Sign in
-            </Link>
-          </nav>
-        </div>
-      </footer>
+      <footer className="tk-new-footer"><div className="container"><Link href="/" className="tk-new-wordmark">Talent<span>Kwara</span></Link><p>Real experience. Better opportunities.</p><nav aria-label="Footer"><Link href="/add-to-ios">Add to iOS</Link><Link href="/app">Workspace</Link><Link href="/login">Sign in</Link></nav></div></footer>
     </div>
   );
 }

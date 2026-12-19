@@ -1,0 +1,55 @@
+name: Docker build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docker-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run email:check
+      - name: Build Docker image
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          docker build \
+            --build-arg NEXT_PUBLIC_SUPABASE_URL \
+            --build-arg NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY \
+            --tag talentkwara:ci .
+      - name: Check container startup and guest storage
+        run: |
+          docker run --detach --name talentkwara-ci \
+            --publish 127.0.0.1:3015:3000 \
+            talentkwara:ci
+          curl --fail --silent --show-error --retry 20 --retry-connrefused --retry-delay 2 \
+            http://127.0.0.1:3015/manifest.webmanifest > /tmp/manifest.json
+          curl --fail --silent --show-error \
+            http://127.0.0.1:3015/api/workspace > /tmp/workspace.json
+          node -e 'const fs = require("node:fs"); const manifest = JSON.parse(fs.readFileSync("/tmp/manifest.json")); const workspace = JSON.parse(fs.readFileSync("/tmp/workspace.json")); if (manifest.name !== "TalentKwara" || !workspace.profile) process.exit(1);'
+          test "$(docker exec talentkwara-ci id -u)" != "0"
+          docker exec talentkwara-ci test -d /app/data
+      - name: Container logs
+        if: always()
+        run: docker logs talentkwara-ci || true
+      - name: Stop container
+        if: always()
+        run: docker rm --force talentkwara-ci || true

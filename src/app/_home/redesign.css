@@ -1,0 +1,235 @@
+/* Hallmark · redesign: full · genre: editorial · theme: brand · shape: civic service directory · job: choose a career task · v2.0.0 */
+/* Hallmark · pre-emit critique: forest opening panel and flat service rows; phone navigation and task controls remain visible and usable. */
+:root {
+  --civic-green: #267b35;
+  --civic-deep: #1c6129;
+  --civic-paper: #fffefb;
+  --civic-white: #fffefb;
+  --civic-mist: #f2f7ef;
+  --civic-gold: #ead7a5;
+  --civic-ink: #173a2b;
+  --civic-muted: #4c6253;
+  --civic-line: #dce5d7;
+  --civic-light-line: #648272;
+  --civic-display: var(--font-cormorant-garamond), Georgia, serif;
+  --civic-body: var(--font-ibm-plex-sans), sans-serif;
+}
+.tk-new-home { background: var(--civic-paper); }
+.tk-new-nav { position: relative; z-index: 20; background: var(--civic-white); border-color: var(--civic-line); }
+.tk-new-nav-inner { min-height: 80px; gap: 24px; }
+.tk-new-wordmark { font-size: 22px; gap: 0; letter-spacing: -.02em; }
+.tk-new-logo { width: 36px; height: 40px; border-radius: 4px; background: var(--civic-green); color: var(--civic-white); margin-right: 12px; }
+.tk-new-account { min-height: 44px; padding: 12px 16px; border-radius: 4px; border-color: var(--civic-green); color: var(--civic-green); }
+.tk-mobile-menu { display: none; }
+.tk-new-hero { background: var(--civic-paper); color: var(--civic-ink); }
+.tk-new-hero-inner { grid-template-columns: minmax(0,1fr) minmax(0,.95fr); padding-block: 64px 80px; gap: 80px; }
+.tk-new-hero-copy h1 { max-width: 10ch; font-family: var(--civic-display); font-size: clamp(60px,5.8vw,84px); font-weight: 600; line-height: .98; letter-spacing: -.025em; margin: 0 0 24px; }
+.tk-new-hero-copy h1 span { color: inherit; }
+.tk-new-hero-copy > p { color: var(--civic-muted); font-size: 19px; max-width: 35ch; line-height: 1.6; }
+.tk-new-hero-note { color: var(--civic-muted); margin-top: 32px; font-weight: 500; font-size: 13px; }
+.tk-new-note-rule { background: var(--civic-line); }
+.tk-new-actions { gap: 0; background: transparent; color: var(--civic-ink); border-radius: 0; padding: 0; border-top: 1px solid var(--civic-line); }
+.tk-new-action, .tk-new-action-primary { padding: 24px 0; gap: 20px; min-height: 116px; border: 0; border-bottom: 1px solid var(--civic-line); border-radius: 0; background: var(--civic-white); color: var(--civic-ink); box-shadow: none; }
+.tk-new-action:hover, .tk-new-action-primary:hover { background: var(--civic-white); color: var(--civic-green); transform: none; box-shadow: none; }
+.tk-new-action-icon { width: 48px; height: 48px; border: 0; border-radius: 0; background: transparent; color: var(--civic-green); }
+.tk-new-action-text { gap: 8px; }
+.tk-new-action-text strong { font-family: var(--civic-display); font-size: 32px; font-weight: 600; letter-spacing: -.015em; white-space: normal; }
+.tk-new-action-text small { font-size: 14px; line-height: 1.5; color: var(--civic-muted); }
+.tk-new-action-arrow { align-self: center; color: var(--civic-green); }
+.tk-new-actions-foot { justify-content: flex-start; color: var(--civic-muted); padding: 20px 0; font-size: 12px; }
+.tk-new-speedline { background: var(--civic-mist); color: var(--civic-muted); min-height: 52px; font-size: 13px; font-weight: 500; }
+.tk-new-process { padding-block: 72px; background: var(--civic-white); }
+.tk-new-section-head { align-items: start; gap: 48px; padding-bottom: 40px; }
+.tk-new-section-head h2, .tk-new-post h2 { font-size: clamp(36px,3.6vw,52px); font-weight: 600; line-height: 1.05; letter-spacing: -.02em; }
+.tk-new-section-head p { max-width: 45ch; font-size: 16px; line-height: 1.65; }
+.tk-new-process-grid > div { min-height: 0; padding-block: 24px 0; gap: 16px; }
+.tk-new-process-grid > div > svg { display: none; }
+.tk-new-process-grid h3 { font-size: 28px; font-weight: 600; }
+.tk-new-process-grid p { font-size: 15px; line-height: 1.65; }
+.tk-new-jobs { background: var(--civic-paper); border-block: 1px solid var(--civic-line); color: var(--civic-ink); padding-block: 72px; }
+.tk-new-section-head-light p, .tk-new-job small, .tk-new-job-meta { color: var(--civic-muted); }
+.tk-new-job-list { border-color: var(--civic-line); }
+.tk-new-job { border-color: var(--civic-line); padding: 24px 0; }
+.tk-new-job:hover { transform: translateX(4px); background: transparent; }
+.tk-new-job strong { font-family: var(--civic-display); font-size: 28px; font-weight: 600; }
+.tk-new-job-meta { padding: 4px 8px; border: 1px solid var(--civic-line); border-radius: 4px; font-size: 12px; }
+.tk-new-all-jobs { min-height: 44px; color: var(--civic-green); }
+.tk-new-post { padding-block: 64px; background: var(--civic-white); }
+.tk-new-post-icon { width: 48px; height: 48px; background: transparent; border-radius: 0; margin-bottom: 24px; color: var(--civic-green); }
+.tk-new-post p { font-size: 16px; line-height: 1.65; }
+.tk-new-post-button { min-height: 52px; background: var(--civic-green); color: var(--civic-white); border-radius: 999px; font-weight: 600; }
+.tk-new-post-button:hover { background: var(--civic-deep); }
+.tk-new-footer { background: var(--civic-paper); padding-block: 32px; }
+.tk-new-footer .container { gap: 24px; }
+.tk-new-footer nav a { display: inline-flex; align-items: center; min-height: 44px; }
+.tk-new-journey { min-height: calc(100svh - 192px); padding-block: 48px; background: var(--civic-paper); }
+.tk-new-journey-grid { grid-template-columns: minmax(0,.8fr) minmax(0,1.2fr); gap: 64px; }
+.tk-new-journey-intro h2 { max-width: 15ch; margin-block: 24px 16px; font-size: clamp(40px,4.2vw,60px); line-height: 1.05; font-weight: 600; letter-spacing: -.02em; }
+.tk-new-journey-intro > p { font-size: 16px; line-height: 1.65; }
+.tk-new-back { display: inline-flex; align-items: center; min-height: 44px; color: var(--civic-green); font-size: 14px; }
+.tk-new-desk-shell { border-color: var(--civic-line); border-radius: 16px; background: var(--civic-white); }
+.tk-new-desk-top { padding: 20px 24px; background: var(--civic-mist); border-color: var(--civic-line); font-size: 13px; }
+.tk-new-desk-shell .conv-desk { padding: 24px; background: var(--civic-white); }
+.tk-new-desk-shell .conv-question { font-family: var(--civic-body); font-size: 21px; line-height: 1.4; }
+.tk-new-desk-shell .conv-line { background: transparent; border-radius: 0; padding: 0; }
+.tk-new-desk-shell .conv-turn-you .conv-line { background: var(--civic-mist); color: var(--civic-ink); padding: 12px 16px; border-radius: 12px; }
+.tk-new-desk-shell .conv-starter-choices { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+.tk-new-desk-shell .conv-starter-choices .conv-btn { min-width: 0; min-height: 48px; justify-content: center; padding-inline: 12px; }
+.tk-new-field input, .tk-new-voice textarea { min-height: 48px; font-size: 16px; border-color: var(--civic-line); border-radius: 8px; }
+.tk-new-choice button { min-height: 48px; padding: 12px 20px; border-radius: 999px; font-size: 16px; }
+.tk-new-task-list > button { min-height: 64px; border-radius: 4px; }
+.tk-new-next { min-height: 48px; border-radius: 999px; background: var(--civic-green); }
+.tk-new-home :focus-visible { outline: 3px solid var(--civic-green); outline-offset: 4px; }
+.tk-new-actions :focus-visible, .tk-task-page :focus-visible, .tk-new-nav :focus-visible { outline-color: var(--civic-green); }
+@media (max-width: 60rem) {
+  .tk-new-hero-inner, .tk-new-journey-grid { grid-template-columns: minmax(0,1fr); gap: 32px; }
+  .tk-new-hero-inner { padding-block: 48px; }
+  .tk-new-hero-copy h1 { max-width: 12ch; font-size: 72px; }
+  .tk-new-actions { max-width: none; }
+  .tk-new-section-head { gap: 24px; }
+  .tk-new-journey-intro h2 { max-width: 20ch; }
+}
+@media (max-width: 40rem) {
+  .tk-new-nav-inner { min-height: 68px; gap: 12px; }
+  .tk-new-wordmark { font-size: 19px; }
+  .tk-new-logo { width: 28px; height: 32px; margin-right: 8px; }
+  .tk-new-nav-links { display: none; }
+  .tk-new-account { padding: 8px 12px; font-size: 13px; gap: 8px; }
+  .tk-new-account svg { display: none; }
+  .tk-mobile-menu { display: block; margin-left: auto; }
+  .tk-mobile-menu summary { display: flex; align-items: center; min-height: 44px; padding: 8px; font-size: 13px; font-weight: 600; cursor: pointer; list-style: none; }
+  .tk-mobile-menu summary::-webkit-details-marker { display: none; }
+  .tk-mobile-menu nav { position: absolute; inset: 68px 0 auto; display: grid; padding: 12px var(--gutter) 20px; background: var(--civic-white); border-bottom: 1px solid var(--civic-line); }
+  .tk-mobile-menu nav a { display: flex; align-items: center; min-height: 48px; border-bottom: 1px solid var(--civic-line); text-decoration: none; color: var(--civic-green); font-size: 15px; }
+  .tk-new-hero-inner { padding-block: 36px; gap: 28px; }
+  .tk-new-hero-copy h1 { max-width: 12ch; font-size: clamp(48px,14vw,64px); margin-bottom: 20px; }
+  .tk-new-hero-copy > p { font-size: 16px; max-width: 36ch; line-height: 1.55; }
+  .tk-new-hero-note { display: none; }
+  .tk-new-actions { padding: 0; border-radius: 0; }
+  .tk-new-action { min-height: 100px; padding: 20px 0; gap: 12px; }
+  .tk-new-action-icon { width: 40px; height: 40px; }
+  .tk-new-action-text strong { font-size: 27px; }
+  .tk-new-action-text small { font-size: 13px; line-height: 1.45; }
+  .tk-new-action-arrow { align-self: center; }
+  .tk-new-action-arrow svg { width: 18px; }
+  .tk-new-actions-foot { padding: 16px 0; font-size: 12px; }
+  .tk-new-speedline { font-size: 12px; padding-inline: 20px; }
+  .tk-new-speedline span { flex: 1; }
+  .tk-new-process, .tk-new-jobs, .tk-new-post { padding-block: 44px; }
+  .tk-new-section-head { display: grid; gap: 16px; padding-bottom: 28px; }
+  .tk-new-section-head h2, .tk-new-post h2 { font-size: 38px; }
+  .tk-new-section-head p { font-size: 15px; }
+  .tk-new-process-grid { grid-template-columns: minmax(0,1fr); }
+  .tk-new-process-grid > div, .tk-new-process-grid > div + div { padding: 24px 0; gap: 12px; border-right: 0; }
+  .tk-new-process-grid h3 { font-size: 27px; }
+  .tk-new-job { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 12px; padding-block: 20px; }
+  .tk-new-job strong { font-size: 25px; line-height: 1.15; }
+  .tk-new-job-meta { display: block; grid-column: 1; justify-self: start; }
+  .tk-new-job > svg { grid-column: 2; grid-row: 1; }
+  .tk-new-post-inner { display: grid; gap: 28px; }
+  .tk-new-footer .container { gap: 16px; }
+  .tk-new-footer p { order: 3; }
+  .tk-new-journey { padding-block: 20px 36px; min-height: calc(100svh - 180px); }
+  .tk-new-journey-grid { gap: 28px; }
+  .tk-new-journey-intro h2 { font-size: 38px; max-width: 18ch; margin-top: 12px; }
+  .tk-new-journey-intro > p { font-size: 15px; }
+  .tk-new-desk-top { padding: 16px; font-size: 12px; }
+  .tk-new-desk-shell .conv-desk { padding: 16px; gap: 16px; }
+  .tk-new-desk-shell .conv-content { gap: 16px; }
+  .tk-new-desk-shell .conv-question { font-size: 19px; }
+  .tk-new-desk-shell .conv-starter-choices { grid-template-columns: minmax(0,1fr); }
+  .tk-new-desk-shell input, .tk-new-desk-shell textarea, .tk-new-desk-shell select { font-size: 16px; }
+  .tk-new-desk-shell .conv-resource-item { flex-wrap: wrap; }
+  .tk-new-choice > div { gap: 12px; }
+  .tk-new-voice > div { flex-direction: column; align-items: stretch; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tk-new-home *, .tk-new-home *::before, .tk-new-home *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+@media (max-width: 40rem) {
+  .tk-new-nav-inner { gap: 8px; }
+  .tk-new-wordmark { font-size: 18px; flex: none; }
+  .tk-new-logo { width: 24px; height: 28px; }
+  .tk-new-account { flex: none; white-space: nowrap; padding-inline: 8px; }
+  .tk-mobile-menu summary { padding-inline: 4px; }
+}
+
+.tk-new-action:active, .tk-new-post-button:active, .tk-new-account:active { transform: translateY(1px); }
+.tk-new-home h1, .tk-new-home h2, .tk-new-home h3 { text-wrap: balance; }
+
+/* Consistent controls across the public career flows. */
+.tk-new-desk-shell .conv-btn { border-radius: 999px; font-weight: 500; }
+.tk-new-desk-shell .conv-btn-primary { background: var(--civic-green); border-color: var(--civic-green); color: var(--civic-white); }
+.tk-new-desk-shell .conv-btn-secondary { background: var(--civic-white); border-color: var(--civic-line); color: var(--civic-ink); }
+.tk-new-desk-shell .conv-btn-secondary:hover { background: var(--civic-mist); }
+.tk-new-desk-shell .conv-chip { border-color: var(--civic-line); background: var(--civic-white); }
+.tk-new-desk-shell .conv-chip[aria-pressed=true] { background: var(--civic-green); color: var(--civic-white); }
+.tk-new-desk-shell .conv-question { font-weight: 600; }
+.tk-new-desk-shell .conv-header { padding-bottom: 16px; }
+.tk-new-field span { font-weight: 400; line-height: 1.6; }
+.tk-new-task-list > button { border-radius: 12px; }
+.tk-new-voice button, .tk-new-role-save button { border-radius: 999px; min-height: 44px; }
+.tk-new-footer { background: var(--civic-mist); border-top: 0; }
+@media (max-width: 40rem) {
+  .tk-new-hero-inner { padding-block: 28px 40px; }
+  .tk-new-hero-copy h1 { font-size: clamp(46px,13vw,60px); }
+  .tk-new-action { padding-block: 20px; }
+  .tk-new-action-text strong { font-size: 26px; }
+  .tk-new-process, .tk-new-jobs, .tk-new-post { padding-block: 48px; }
+  .tk-new-desk-top { padding: 16px; }
+}
+
+.tk-new-home {
+  --color-paper: var(--civic-white);
+  --color-paper-2: var(--civic-mist);
+  --color-paper-3: var(--civic-line);
+  --color-accent: var(--civic-green);
+  --color-rule: var(--civic-line);
+}
+.tk-new-all-jobs { padding: 12px 20px; border: 1px solid var(--civic-line); border-radius: 999px; background: var(--civic-white); font-size: 14px; }
+.tk-new-all-jobs:hover { background: var(--civic-mist); }
+
+/* Hallmark · civic career journey · purposeful task hierarchy, no removed tools. */
+.tk-hero-cta { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-top:28px; }
+.tk-hero-cta a { display:inline-flex; align-items:center; justify-content:center; gap:12px; min-height:48px; padding:12px 24px; border-radius:999px; text-decoration:none; font-weight:500; }
+.tk-hero-cta a:first-child { color:var(--civic-white); background:var(--civic-green); }
+.tk-hero-cta a:last-child { border:1px solid var(--civic-line); color:var(--civic-ink); }
+.tk-hero-cta a:hover { transform:translateY(-2px); }
+.tk-new-hero-copy h1 { max-width:13ch; font-size:clamp(48px,5.4vw,78px); }
+.tk-journey-progress { list-style:none; padding:0; display:grid; gap:16px; margin:28px 0; }
+.tk-journey-progress li { display:flex; align-items:center; gap:12px; font-size:14px; color:var(--civic-muted); }
+.tk-journey-progress li span { display:grid; place-items:center; width:28px; height:28px; border:1px solid var(--civic-line); border-radius:50%; font-variant-numeric:tabular-nums; }
+.tk-journey-progress li[aria-current=step] { color:var(--civic-green); font-weight:600; }
+.tk-journey-progress li[aria-current=step] span { background:var(--civic-green); color:var(--civic-white); border-color:var(--civic-green); }
+.tk-journey-help { margin-top:32px; padding-top:24px; border-top:1px solid var(--civic-line); max-width:42ch; font-size:14px; }
+.tk-journey-help p { color:var(--civic-muted); line-height:1.6; margin-top:8px; }
+button.tk-new-next { font:inherit; cursor:pointer; }
+.tk-new-desk-shell { scroll-margin-top:24px; align-self:start; }
+.tk-journey-next { display:flex; flex-wrap:wrap; align-items:center; gap:24px; padding-block:32px 48px; border-top:1px solid var(--civic-line); }
+.tk-journey-next > div { margin-right:auto; }
+.tk-journey-next strong { font-family:var(--civic-display); font-size:28px; font-weight:600; }
+.tk-journey-next p { color:var(--civic-muted); margin:8px 0 0; font-size:14px; }
+.tk-journey-next a { display:inline-flex; gap:12px; align-items:center; min-height:44px; font-size:14px; text-decoration:none; color:var(--civic-green); }
+.tk-hero-cta a:focus-visible, .tk-journey-next a:focus-visible, .tk-new-next:focus-visible { outline:2px solid var(--civic-green); outline-offset:4px; }
+@media(max-width:40rem) {
+ .tk-new-hero-copy h1 { font-size:clamp(43px,11vw,58px); max-width:14ch; }
+ .tk-new-actions { margin-top:8px; }
+ .tk-new-action { min-height:88px; padding-block:16px; }
+ .tk-journey-progress { display:flex; gap:12px; align-items:flex-start; }
+ .tk-journey-progress li { flex:1; display:grid; align-content:start; font-size:12px; line-height:1.4; gap:8px; }
+ .tk-journey-help { margin-top:20px; }
+ .tk-journey-next { gap:12px; }
+ .tk-journey-next > div { flex-basis:100%; }
+ .tk-journey-next a { justify-content:space-between; width:100%; border-bottom:1px solid var(--civic-line); }
+}
+@media(prefers-reduced-motion:reduce) { .tk-hero-cta a:hover { transform:none; } }
+
+.tk-new-hero-copy h1 span { color:inherit; }
+/* Secondary guidance follows the work area so the first action stays in reach. */
+.tk-new-journey-grid > .tk-journey-help { grid-column:1/-1; max-width:none; margin-top:0; padding-top:20px; }
+.tk-new-journey-grid > .tk-journey-help p { max-width:65ch; }
+
+.tk-share-help { border-top: 1px solid var(--color-rule); padding-top: 24px; margin-top: 24px; }
+.tk-share-help > summary { display: flex; align-items: center; gap: 12px; cursor: pointer; min-height: 44px; font-weight: 600; }
+.tk-share-help > div { display: grid; gap: 16px; padding-top: 16px; font-size: 15px; color: var(--color-muted); }
+.tk-share-help button { justify-self: start; padding: 12px 20px; background: var(--color-accent); color: var(--color-accent-ink); border-radius: 24px; }

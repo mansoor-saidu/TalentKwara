@@ -31,6 +31,7 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
+import type { CareerTarget } from "@/lib/career-target";
 import type { LearningResponse } from "@/lib/learning";
 import type {
   Application,
@@ -58,6 +59,7 @@ import {
   removeApplicationFromSupabase,
   resetWorkspaceInSupabase,
   saveApplicationToSupabase,
+  ensurePrivateFeedJob,
   saveProfileToSupabase,
   searchJobsWithSupabase,
   searchXWithSupabase,
@@ -81,6 +83,7 @@ import { addPending, clearPending, getPending, removePending } from "@/lib/offli
 export type Tab =
   | "overview"
   | "guide"
+  | "learn"
   | "jobs"
   | "profile"
   | "cv"
@@ -89,14 +92,18 @@ export type Tab =
   | "settings";
 
 const navigation: { id: Tab; label: string; icon: LucideIcon }[] = [
-  { id: "overview", label: "Overview", icon: LayoutDashboard },
-  { id: "guide", label: "Conversational guide", icon: MessageSquareText },
-  { id: "jobs", label: "Find opportunities", icon: BriefcaseBusiness },
-  { id: "profile", label: "My profile", icon: UserRound },
-  { id: "cv", label: "CV studio", icon: FileText },
-  { id: "applications", label: "My applications", icon: Bookmark },
-  { id: "import", label: "Import a vacancy", icon: Link2 },
+  { id: "guide", label: "My CV", icon: FileText },
+  { id: "jobs", label: "Jobs", icon: BriefcaseBusiness },
+  { id: "applications", label: "Follow-ups", icon: Bookmark },
+  { id: "learn", label: "Learn skills", icon: BookOpen },
 ];
+const supportingNavigation: { id: Tab; label: string; icon: LucideIcon }[] = [
+  { id: "overview", label: "Progress & career tools", icon: LayoutDashboard },
+  { id: "profile", label: "Profile details", icon: UserRound },
+  { id: "cv", label: "CV editor & exports", icon: FileText },
+  { id: "import", label: "Add a job link or post", icon: Link2 },
+];
+const allNavigation = [...navigation, ...supportingNavigation];
 
 export async function api<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, {
@@ -175,9 +182,11 @@ const initialWorkspace: Workspace = {
 export function TalentWorkspace({
   initialFlow,
   initialJobId,
+  liveJobs = [],
 }: {
   initialFlow?: ConversationFlow;
   initialJobId?: string;
+  liveJobs?: Job[];
 } = {}) {
   const supabase = useMemo(() => createClient(), []);
   const authDialogRef = useRef<HTMLDialogElement | null>(null);
@@ -191,10 +200,10 @@ export function TalentWorkspace({
     search: false,
     x: false,
     video: false,
-    backend: "local",
+    backend: "supabase",
   });
-  const [tab, setTab] = useState<Tab>(initialFlow ? "guide" : "overview");
-  const [activeFlow, setActiveFlow] = useState<ConversationFlow>(initialFlow || "profile");
+  const [tab, setTab] = useState<Tab>(initialFlow === "learn" ? "learn" : "guide");
+  const [activeFlow, setActiveFlow] = useState<ConversationFlow>(initialFlow || "tailor");
   const [conversationalMode, setConversationalMode] = useState(true);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
@@ -224,23 +233,11 @@ export function TalentWorkspace({
       setSettings(finalData.settings);
       setLoadError("");
       if (migrated) {
-        notify("Synced your onboarding draft into your Supabase account.");
+        notify("Your draft is now saved to your account.");
       }
       return;
     }
-
-    const data = await api<Workspace & { sampleJobs: Job[]; settings: Settings }>("/api/workspace");
-    setWorkspace({
-      profile: data.profile,
-      applications: data.applications,
-      leads: data.leads,
-      jobs: data.jobs,
-      cvExports: data.cvExports || [],
-      conversations: data.conversations || [],
-    });
-    setSamples(data.sampleJobs);
-    setSettings(data.settings);
-    setLoadError("");
+    setLoadError("Sign in to open your online workspace.");
   }
 
   async function refresh() {
@@ -268,10 +265,11 @@ export function TalentWorkspace({
     void boot();
 
     if (!supabase) return () => { active = false; };
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
       const nextUser = session?.user ?? null;
       setSupabaseUser(nextUser);
-      void refreshForUser(nextUser);
+      if (event === "SIGNED_OUT") { window.location.assign("/login"); return; }
+      if (nextUser) void refreshForUser(nextUser);
     });
     return () => {
       active = false;
@@ -288,10 +286,10 @@ export function TalentWorkspace({
 
   useEffect(() => {
     const hash = location.hash.slice(1) as Tab;
-    if ([...navigation.map((n) => n.id), "settings"].includes(hash)) setTab(hash);
+    if ([...allNavigation.map((n) => n.id), "settings"].includes(hash)) setTab(hash);
     const update = () => {
       const h = location.hash.slice(1) as Tab;
-      if ([...navigation.map((n) => n.id), "settings"].includes(h)) setTab(h);
+      if ([...allNavigation.map((n) => n.id), "settings"].includes(h)) setTab(h);
     };
     window.addEventListener("hashchange", update);
     return () => window.removeEventListener("hashchange", update);
@@ -310,7 +308,7 @@ export function TalentWorkspace({
     if (!authModalOpen && dialog.open) dialog.close();
   }, [authModalOpen]);
 
-  const jobs = useMemo(() => [...workspace.jobs, ...samples], [workspace.jobs, samples]);
+  const jobs = useMemo(() => [...workspace.jobs, ...liveJobs, ...samples.filter(job => job.isDemo)].filter((job, index, all) => all.findIndex(item => item.id === job.id || (!!job.sourceUrl && item.sourceUrl === job.sourceUrl)) === index), [workspace.jobs, liveJobs, samples]);
   const matches = useMemo(() => rankJobs(workspace.profile, jobs), [workspace.profile, jobs]);
 
   useEffect(() => {
@@ -331,7 +329,7 @@ export function TalentWorkspace({
   function openConversation(flow: ConversationFlow, job?: Job | null) {
     setActiveFlow(flow);
     if (job !== undefined) setTargetJob(job);
-    navigate("guide");
+    navigate(flow === "learn" ? "learn" : flow === "import" ? "import" : "guide");
   }
 
   useEffect(() => {
@@ -396,8 +394,10 @@ export function TalentWorkspace({
       return;
     }
     if (supabase && supabaseUser) {
+      const selected = jobs.find(job => job.id === jobId);
+      const snapshot = selected ? await ensurePrivateFeedJob(supabase, supabaseUser.id, selected) : null;
       await saveApplicationToSupabase(supabase, supabaseUser.id, {
-        jobId,
+        jobId: snapshot?.id || jobId,
         status,
         notes: resolvedNotes,
       });
@@ -557,11 +557,11 @@ export function TalentWorkspace({
     await refreshForUser(null);
   }
 
-  async function downloadTailoredPdf(jobId?: string) {
+  async function downloadTailoredPdf(jobId?: string, target?: CareerTarget) {
     const res = await fetch("/api/cv", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(jobId ? { jobId } : {}),
+      body: JSON.stringify({ jobId, target }),
     });
     if (!res.ok) {
       const body = await res.json();
@@ -594,9 +594,7 @@ export function TalentWorkspace({
   async function signOut() {
     if (!supabase) return;
     await supabase.auth.signOut();
-    setSupabaseUser(null);
-    await refreshForUser(null);
-    notify("Signed out of Supabase.");
+    window.location.assign("/login");
   }
 
   const conversationAdapter: ConversationAdapter = {
@@ -662,7 +660,7 @@ export function TalentWorkspace({
         .join("")
         .toUpperCase()
     : "TK";
-  const currentLabel = [...navigation, { id: "settings", label: "Settings" }].find(
+  const currentLabel = [...allNavigation, { id: "settings", label: "Settings" }].find(
     (n) => n.id === tab,
   )?.label;
 
@@ -688,7 +686,7 @@ export function TalentWorkspace({
         </div>
         <div className="sidebar-caption">
           <Link href="/" style={{ fontSize: "13px" }}>
-            Public home page
+            Home
           </Link>
         </div>
         <nav>
@@ -715,13 +713,17 @@ export function TalentWorkspace({
             </button>
           ))}
         </nav>
+        <details className="workspace-more" open={supportingNavigation.some(item => item.id === tab) || undefined}>
+          <summary>More tools</summary>
+          <nav aria-label="Supporting tools">{supportingNavigation.map(item => <button key={item.id} className={`nav-link ${tab === item.id ? "active" : ""}`} onClick={() => navigate(item.id)} aria-current={tab === item.id ? "page" : undefined}><item.icon size={18} /><span>{item.label}</span></button>)}</nav>
+        </details>
         <div className="sidebar-bottom">
           <div className="honesty-note">
             <ShieldCheck size={21} />
             <strong>Your experience. Honestly told.</strong>
-            <p>Guided one question at a time, backed by Supabase RLS.</p>
+            <p>Build your CV, find a role, and keep moving.</p>
             <button onClick={() => openConversation("profile")}>
-              Start guided chat <ChevronRight size={15} />
+              Work on my CV <ChevronRight size={15} />
             </button>
           </div>
           <button
@@ -737,10 +739,8 @@ export function TalentWorkspace({
               <strong>{profile.name || supabaseUser?.email?.split("@")[0] || "Career Desk"}</strong>
               <small>
                 {supabaseUser
-                  ? "Synced on Supabase"
-                  : profile.isDemo
-                    ? "Sample preview"
-                    : "Local browser preview"}
+                  ? "Saved to your account"
+                  : "Connecting to your account…"}
               </small>
             </div>
             {supabaseUser ? (
@@ -751,15 +751,15 @@ export function TalentWorkspace({
               >
                 <LogOut size={17} />
               </button>
-            ) : (
+            ) : !loading ? (
               <button
                 className="icon-button"
-                aria-label="Sign in to Supabase"
+                aria-label="Sign in to save your work"
                 onClick={() => setAuthModalOpen(true)}
               >
                 <LogIn size={17} />
               </button>
-            )}
+            ) : null}
           </div>
         </div>
       </aside>
@@ -803,7 +803,7 @@ export function TalentWorkspace({
                 placeholder="Search opportunities…"
               />
             </form>
-            {!supabaseUser && (
+            {!supabaseUser && !loading && (
               <Button variant="secondary" onClick={() => setAuthModalOpen(true)}>
                 <LogIn size={16} />
                 Sign in
@@ -830,7 +830,7 @@ export function TalentWorkspace({
           {(!offline.online || offline.pending > 0) && <div className="offline-banner" role="status">{offline.online ? `${offline.pending} edit${offline.pending === 1 ? "" : "s"} waiting to sync.` : `Offline · ${offline.pending} edit${offline.pending === 1 ? "" : "s"} waiting to sync.`}</div>}
           {loadError ? (
             <Empty
-              title="Your workspace couldn’t load"
+              title="Your saved work couldn’t load"
               action={
                 <Button
                   onClick={() => {
@@ -858,18 +858,23 @@ export function TalentWorkspace({
           ) : (
             <>
               {tab === "overview" && <Overview ctx={ctx} matches={matches} />}
-              {tab === "guide" && (
-                <>
-                  <PageTitle
-                    title="Conversational Career Desk"
-                    description="Work through any step one calm question at a time: profile, vacancy import, CV tailoring, application note, or skill gaps."
-                  />
+              {(tab === "guide" || tab === "learn") && (
+                <section className="career-guide" aria-labelledby="career-guide-title">
+                  <header className="career-guide-heading">
+                    <div>
+                      <h1 id="career-guide-title">{tab === "learn" ? "Turn a skill gap into proof." : "A CV that opens the next door."}</h1>
+                      <p>{tab === "learn" ? "Choose a role, focus on one skill, and make something you can show." : "Start with your experience. Shape it for the role you want."}</p>
+                    </div>
+                    <span className="career-guide-save-state">{supabaseUser ? "Saved to your account" : "Connecting to your account…"}</span>
+                  </header>
+                  {tab === "guide" && <nav className="cv-task-nav" aria-label="CV steps">{([{flow: "profile", label: "Your experience"}, {flow: "tailor", label: "Tailor & download"}, {flow: "apply", label: "Application note"}] as const).map(item => <button key={item.flow} type="button" aria-pressed={activeFlow === item.flow} onClick={() => setActiveFlow(item.flow)}>{item.label}</button>)}<button type="button" onClick={() => navigate("cv")}>Open CV editor</button></nav>}
                   <ConversationalDesk
                     adapter={conversationAdapter}
-                    initialFlow={activeFlow}
-                    showFlowTabs={true}
+                    initialFlow={tab === "learn" ? "learn" : activeFlow}
+                    showFlowTabs={false}
+                    onFlowChange={next => { setActiveFlow(next); if (next === "learn") navigate("learn"); }}
                   />
-                </>
+                </section>
               )}
               {tab === "jobs" && (
                 <JobBoard ctx={ctx} matches={matches} query={query} setQuery={setQuery} />
@@ -882,7 +887,7 @@ export function TalentWorkspace({
             </>
           )}
           <footer className="workspace-footer">
-            <span>Made for Kwara talent. Backed by Supabase RLS.</span>
+            <span>Made for Kwara talent. Your next move starts here.</span>
             <span>
               <ShieldCheck size={14} />
               Facts first. Always.
@@ -928,8 +933,8 @@ export function TalentWorkspace({
 export function ModeSwitchBar({
   ctx,
   flow,
-  conversationalLabel = "Conversational guide",
-  editorLabel = "Full form editor",
+  conversationalLabel = "Guided steps",
+  editorLabel = "Edit details",
 }: {
   ctx: AppContext;
   flow: ConversationFlow;
@@ -938,14 +943,6 @@ export function ModeSwitchBar({
 }) {
   return (
     <div className="mode-bar">
-      <div className="mode-bar-copy">
-        <MessageSquareText size={18} />
-        <span>
-          {ctx.conversationalMode
-            ? "Answering one question at a time. Switch to the full editor anytime."
-            : "Editing all fields directly. Prefer one question at a time?"}
-        </span>
-      </div>
       <div className="segmented" role="group" aria-label="Workflow style">
         <button
           type="button"
@@ -997,7 +994,7 @@ function Overview({ ctx, matches }: { ctx: AppContext; matches: Match[] }) {
             ? `Welcome${p.isDemo ? " to your sample workspace" : `, ${p.name.split(" ")[0]}`}.`
             : "A little direction. A lot of possibility."
         }
-        description="Work conversationally one question at a time, or open any tool directly."
+        description="Your CV, applications, and next steps in one place."
         action={
           <Button variant="secondary" onClick={() => ctx.openConversation("import")}>
             <Plus size={17} />
@@ -1005,8 +1002,7 @@ function Overview({ ctx, matches }: { ctx: AppContext; matches: Match[] }) {
           </Button>
         }
       />
-      <ImpactDashboard workspace={ctx.workspace} />
-      <AgentWorkflow workspace={ctx.workspace} jobs={ctx.jobs} />
+
       <section className="welcome-panel">
         <div className="welcome-copy">
           <h2>
@@ -1021,7 +1017,7 @@ function Overview({ ctx, matches }: { ctx: AppContext; matches: Match[] }) {
           <div className="button-row">
             <Button onClick={() => ctx.openConversation(p.confirmed ? "tailor" : "profile")}>
               <MessageSquareText size={18} />
-              {p.confirmed ? "Tailor CV in chat" : "Build profile in chat"}
+              {p.confirmed ? "Tailor my CV" : "Build my CV"}
             </Button>
             <button className="text-button" onClick={() => ctx.navigate("profile")}>
               <Upload size={17} />
@@ -1034,7 +1030,7 @@ function Overview({ ctx, matches }: { ctx: AppContext; matches: Match[] }) {
             <span className="small-leaf">
               <Leaf size={17} />
             </span>
-            Five conversational flows
+            Your career, step by step
           </div>
           <button onClick={() => ctx.openConversation("profile")}>
             <span className="step-icon">
@@ -1076,7 +1072,7 @@ function Overview({ ctx, matches }: { ctx: AppContext; matches: Match[] }) {
               <p>
                 {p.confirmed
                   ? "Ranked using the skills you’ve confirmed."
-                  : "Start with sample roles from Supabase, then make the matches yours."}
+                  : "Browse live opportunities, then confirm your experience to see your fit."}
               </p>
             </div>
             <button className="text-button" onClick={() => ctx.navigate("jobs")}>
@@ -1150,7 +1146,7 @@ function Overview({ ctx, matches }: { ctx: AppContext; matches: Match[] }) {
             <BookOpen size={14} />
             {ctx.workspace.jobs.length
               ? "Imported leads appear alongside clearly labelled sample roles."
-              : "These are illustrative vacancies stored in Supabase, not live job offers."}
+              : "Check the original source before applying. Practice roles are labelled as samples."}
           </p>
         </section>
         <aside className="next-step-panel">
@@ -1200,16 +1196,18 @@ function Overview({ ctx, matches }: { ctx: AppContext; matches: Match[] }) {
           )}
         </aside>
       </div>
+      <details className="workspace-progress-details"><summary>Your progress and saved activity</summary><ImpactDashboard workspace={ctx.workspace} /></details>
+      <AgentWorkflow workspace={ctx.workspace} jobs={ctx.jobs} />
       <section className="import-banner">
         <div className="import-banner-icon">
           <Link2 size={25} />
         </div>
         <div>
           <h3>Found a job in a post or video?</h3>
-          <p>Walk through it conversationally. We’ll verify the source details step by step.</p>
+          <p>Walk through it conversationally. Review the source details step by step.</p>
         </div>
         <Button variant="secondary" onClick={() => ctx.openConversation("import")}>
-          Import in chat
+          Review a job post
         </Button>
       </section>
     </>

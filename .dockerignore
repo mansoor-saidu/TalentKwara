@@ -14,3 +14,10 @@ coverage
 *.tsbuildinfo
 *.log
 .DS_Store
+
+# Worker credentials and platform build outputs never enter Docker layers.
+.dev.vars
+.dev.vars.*
+.wrangler
+native
+.github

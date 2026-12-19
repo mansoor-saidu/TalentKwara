@@ -1,0 +1,33 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "talentkwara-email",
+  "main": "cloudflare/index.ts",
+  "compatibility_date": "2026-12-19",
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 0.1
+    }
+  },
+  "vars": {
+    "EMAIL_FROM": "welcome@talentkwara.biztools.com.ng",
+    "EMAIL_FROM_NAME": "TalentKwara Career Desk"
+  },
+  "secrets": {
+    "required": [
+      "EMAIL_WORKER_SECRET",
+      "SEND_EMAIL_HOOK_SECRET"
+    ]
+  },
+  "send_email": [
+    {
+      "name": "EMAIL",
+      "remote": true
+    }
+  ]
+}

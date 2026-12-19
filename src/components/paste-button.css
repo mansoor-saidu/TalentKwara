@@ -1,0 +1,8 @@
+.tk-field-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.tk-field-heading > label { flex: 1; min-width: 140px; }
+.tk-paste-control { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; max-width: 100%; }
+.tk-paste-button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 7px 12px; border: 1px solid currentColor; border-radius: 8px; color: inherit; background: transparent; font: inherit; font-size: 13px; cursor: pointer; }
+.tk-paste-button:hover { background: color-mix(in srgb, currentColor 6%, transparent); }
+.tk-paste-button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.tk-paste-button:disabled { opacity: .55; cursor: default; }
+.tk-paste-feedback { max-width: 260px; font-size: 12px; line-height: 1.5; }

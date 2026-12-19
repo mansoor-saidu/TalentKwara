@@ -4,6 +4,8 @@ import { assertSameOrigin, AppError, failure, readJson, rateLimit } from "@/lib/
 import { workspaceId, readWorkspace, updateWorkspace } from "@/lib/server/store";
 import { getAuthenticatedSupabase, readServerSupabaseWorkspace } from "@/lib/server/supabase-workspace";
 import { demoJobs } from "@/lib/demo";
+import { careerTargetJob, careerTargetSchema } from "@/lib/career-target";
+import { readLiveJobFeeds } from "@/lib/server/job-feeds";
 import { tailorProfile } from "@/lib/cv";
 import { generatePDF } from "@/lib/server/pdf";
 import type { Json } from "@/lib/supabase/database.types";
@@ -13,7 +15,7 @@ export const runtime = "nodejs";
 export async function POST(req: Request) {
   try {
     assertSameOrigin(req);
-    const input = z.object({ jobId: z.string().optional(), versionId: z.string().optional() }).parse(await readJson(req));
+    const input = z.object({ jobId: z.string().optional(), versionId: z.string().optional(), target: careerTargetSchema.optional() }).parse(await readJson(req));
 
     const auth = await getAuthenticatedSupabase();
     if (auth) {
@@ -44,8 +46,10 @@ export async function POST(req: Request) {
       if (!profile.confirmed || !profile.name.trim() || !profile.skills.some((s) => s.trim())) {
         throw new AppError("Confirm your name, skills and profile facts before exporting your CV.", 422, "PROFILE_INCOMPLETE");
       }
-      const job = [...sampleJobs, ...w.jobs].find((j) => j.id === input.jobId);
-      if (input.jobId && !job) throw new AppError("The selected job was not found.", 404);
+      const knownJob = [...sampleJobs, ...w.jobs].find((j) => j.id === input.jobId);
+      const liveJob = input.jobId && !knownJob ? (await readLiveJobFeeds()).jobs.find(j => j.id === input.jobId) : undefined;
+      const job = input.target ? careerTargetJob(input.target) : knownJob || liveJob;
+      if (input.jobId && !job) throw new AppError("This job is no longer available. Choose another role or enter its requirements.", 404);
 
       const tailored = version ? profile : tailorProfile(profile, job);
       const buffer = await generatePDF(tailored);
@@ -62,7 +66,7 @@ export async function POST(req: Request) {
         await auth.supabase.from("cv_exports").insert({
           id: exportId,
           user_id: auth.user.id,
-          job_id: job?.id || null,
+          job_id: job?.id === "__target" || liveJob ? null : job?.id || null,
           label: job ? `${job.title}${job.isDemo ? " (sample)" : ""}` : "General CV",
           profile: tailored as unknown as NonNullable<Json>,
           storage_path: upErr ? null : storagePath,
@@ -88,8 +92,10 @@ export async function POST(req: Request) {
     if (!profile.confirmed || !profile.name.trim() || !profile.skills.some((s) => s.trim())) {
       throw new AppError("Confirm your name, skills and profile facts before exporting your CV.", 422, "PROFILE_INCOMPLETE");
     }
-    const job = [...demoJobs, ...w.jobs].find((j) => j.id === input.jobId);
-    if (input.jobId && !job) throw new AppError("The selected job was not found.", 404);
+    const knownJob = [...demoJobs, ...w.jobs].find((j) => j.id === input.jobId);
+    const liveJob = input.jobId && !knownJob ? (await readLiveJobFeeds()).jobs.find(j => j.id === input.jobId) : undefined;
+    const job = input.target ? careerTargetJob(input.target) : knownJob || liveJob;
+    if (input.jobId && !job) throw new AppError("This job is no longer available. Choose another role or enter its requirements.", 404);
     const tailored = version ? profile : tailorProfile(profile, job);
     const buffer = await generatePDF(tailored);
     if (!version) {
@@ -99,7 +105,7 @@ export async function POST(req: Request) {
           {
             id: crypto.randomUUID(),
             createdAt: new Date().toISOString(),
-            jobId: job?.id || null,
+            jobId: job?.id === "__target" ? null : job?.id || null,
             label: job ? `${job.title}${job.isDemo ? " (sample)" : ""}` : "General CV",
             profile: tailored,
           },

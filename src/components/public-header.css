@@ -1,0 +1,59 @@
+/* Hallmark · component: public-header · genre: editorial · theme: brand · states: navigation · v2.0.0 */
+/* Hallmark · pre-emit critique: centered capsule navigation and grouped career tools, inspired by KWASAA; phone controls remain reachable at 320px. */
+:root {
+  --header-paper: #fffefb;
+  --header-ink: #173a2b;
+  --header-muted: #4c6253;
+  --header-line: #dce5d7;
+  --header-mist: #eff5eb;
+  --header-gold: #ead7a5;
+  --header-green: #267b35;
+  --header-green-hover: #1c6129;
+  --header-shadow: 0 12px 36px #173a2b12;
+  --header-menu-shadow: 0 16px 40px #173a2b1c;
+  --header-font: var(--font-ibm-plex-sans), sans-serif;
+}
+.public-header { position: relative; z-index: 30; background: var(--header-paper); font-family: var(--header-font); }
+.public-header-inner { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); align-items: center; gap: 24px; min-height: 100px; }
+.public-brand { display: inline-flex; align-items: center; gap: 12px; justify-self: start; color: var(--header-ink); text-decoration: none; }
+.public-brand-mark { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border: 1px solid var(--header-line); border-radius: 50%; background: var(--header-mist); color: var(--header-green); }
+.public-brand-copy { display: grid; gap: 4px; }
+.public-brand-copy strong { font-size: 22px; font-weight: 700; letter-spacing: -.025em; line-height: 1; white-space: nowrap; }
+.public-brand-copy small { color: var(--header-muted); font-size: 11px; line-height: 1.2; white-space: nowrap; }
+.public-desktop-nav { display: flex; align-items: center; gap: 4px; padding: 4px; border: 1px solid var(--header-line); border-radius: 999px; background: var(--header-paper); }
+.public-desktop-nav > a, .public-tools-menu > summary { display: flex; justify-content: center; align-items: center; gap: 8px; min-height: 44px; padding: 12px 20px; border-radius: 999px; color: var(--header-muted); font-size: 14px; font-weight: 600; line-height: 1.2; white-space: nowrap; text-decoration: none; cursor: pointer; }
+.public-desktop-nav > a[aria-current=page], .public-tools-menu > summary.is-current { background: var(--header-green); color: var(--header-paper); }
+.public-tools-menu { position: relative; }
+.public-tools-menu > summary { list-style: none; }
+.public-tools-menu > summary::-webkit-details-marker { display: none; }
+.public-tools-menu[open] > summary svg { transform: rotate(180deg); }
+.public-tools-panel { position: absolute; top: calc(100% + 16px); left: 50%; transform: translateX(-50%); width: 320px; padding: 8px; border-radius: 16px; background: var(--header-paper); box-shadow: var(--header-menu-shadow); }
+.public-tools-panel > a { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px; border-radius: 8px; color: var(--header-ink); text-decoration: none; }
+.public-tools-panel > a > span { display: grid; gap: 4px; }.public-tools-panel strong { font-size: 14px; font-weight: 600; }.public-tools-panel small { font-size: 12px; color: var(--header-muted); }
+.public-tools-panel a[aria-current=page] { background: var(--header-mist); }
+.public-header-actions { justify-self: end; display: flex; align-items: center; gap: 8px; }
+.public-post-job, .public-account { display: inline-flex; justify-content: center; align-items: center; gap: 8px; min-height: 44px; padding: 12px 20px; border: 1px solid var(--header-line); border-radius: 999px; font-size: 14px; font-weight: 600; line-height: 1.2; text-decoration: none; white-space: nowrap; }
+.public-post-job { color: var(--header-green); background: var(--header-paper); }.public-account { background: var(--header-green); border-color: var(--header-green); color: var(--header-paper); }
+.public-mobile-nav { display: none; }
+.public-header a, .public-header summary { transition: background-color 160ms ease, color 160ms ease; }
+.public-brand:hover { color: var(--header-green); }.public-desktop-nav > a:not([aria-current=page]):hover, .public-tools-menu > summary:not(.is-current):hover, .public-tools-panel a:hover, .public-post-job:hover { background: var(--header-mist); color: var(--header-ink); }.public-account:hover { background: var(--header-green-hover); color: var(--header-paper); }
+.public-header a:active, .public-header summary:active { transform: translateY(1px); }
+.public-header :focus-visible { outline: 3px solid var(--header-green); outline-offset: 4px; }
+@media (max-width: 70rem) {
+  .public-header-inner { display: flex; min-height: 80px; gap: 16px; }
+  .public-brand { margin-right: auto; }
+  .public-desktop-nav { display: none; }
+  .public-header-actions { margin-left: auto; }
+  .public-mobile-nav { display: block; }
+  .public-mobile-nav > summary { display: grid; place-items: center; width: 44px; height: 44px; padding: 8px; border: 1px solid var(--header-line); border-radius: 50%; color: var(--header-ink); background: var(--header-paper); cursor: pointer; list-style: none; }
+  .public-mobile-nav summary::-webkit-details-marker { display: none; }
+  .public-mobile-nav .header-menu-close { display: none; }.public-mobile-nav[open] .header-menu-open { display: none; }.public-mobile-nav[open] .header-menu-close { display: block; }
+  .public-mobile-nav nav { position: absolute; inset: 80px 0 auto; display: grid; padding: 12px var(--gutter,24px) 24px; border-bottom: 1px solid var(--header-line); background: var(--header-paper); box-shadow: var(--header-shadow); }
+  .public-mobile-nav nav a { display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 12px 16px; border-radius: 8px; color: var(--header-ink); font-size: 16px; text-decoration: none; }.public-mobile-nav nav a[aria-current=page] { background: var(--header-mist); font-weight: 600; }.public-mobile-nav nav a:hover { background: var(--header-mist); }
+}
+@media (max-width: 40rem) {
+  .public-header-inner { gap: 8px; min-height: 76px; }
+  .public-brand { gap: 8px; }.public-brand-mark { width: 32px; height: 32px; }.public-brand-mark svg { width: 18px; height: 18px; }.public-brand-copy strong { font-size: 18px; }.public-brand-copy small { font-size: 9px; }
+  .public-post-job { display: none; }.public-account { padding: 12px 16px; font-size: 12px; }.public-mobile-nav > summary { width: 44px; height: 44px; }.public-mobile-nav nav { top: 76px; }
+}
+@media (prefers-reduced-motion: reduce) { .public-header a, .public-header summary { transition-duration: .01ms; } }

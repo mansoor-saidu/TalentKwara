@@ -1,0 +1,34 @@
+// !$*UTF8*$!
+{archiveVersion = 1; classes = {}; objectVersion = 56; objects = {
+00000000000000000000000A = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TalentKwara/TalentKwaraApp.swift"; sourceTree = "<group>"; };
+00000000000000000000000B = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TalentKwara/SharedJobQueue.swift"; sourceTree = "<group>"; };
+00000000000000000000000C = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TalentKwara/SaveJobIntent.swift"; sourceTree = "<group>"; };
+00000000000000000000000D = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ShareExtension/ShareViewController.swift"; sourceTree = "<group>"; };
+000000000000000000000014 = { isa = PBXFileReference; explicitFileType = wrapper.application; path = TalentKwara.app; sourceTree = BUILT_PRODUCTS_DIR; };
+000000000000000000000015 = { isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; path = TalentKwaraShare.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+00000000000000000000001E = { isa = PBXBuildFile; fileRef = 00000000000000000000000A; };
+00000000000000000000001F = { isa = PBXBuildFile; fileRef = 00000000000000000000000B; };
+000000000000000000000020 = { isa = PBXBuildFile; fileRef = 00000000000000000000000C; };
+000000000000000000000021 = { isa = PBXBuildFile; fileRef = 00000000000000000000000D; };
+000000000000000000000022 = { isa = PBXBuildFile; fileRef = 00000000000000000000000B; };
+000000000000000000000023 = { isa = PBXBuildFile; fileRef = 000000000000000000000015; settings = {ATTRIBUTES = (RemoveHeadersOnCopy,);}; };
+000000000000000000000028 = { isa = PBXGroup; children = (00000000000000000000000A,00000000000000000000000B,00000000000000000000000C,00000000000000000000000D,000000000000000000000029); sourceTree = "<group>"; };
+000000000000000000000029 = { isa = PBXGroup; children = (000000000000000000000014,000000000000000000000015); name = Products; sourceTree = "<group>"; };
+000000000000000000000032 = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (00000000000000000000001E,00000000000000000000001F,000000000000000000000020); runOnlyForDeploymentPostprocessing = 0; };
+000000000000000000000033 = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (000000000000000000000021,000000000000000000000022); runOnlyForDeploymentPostprocessing = 0; };
+000000000000000000000034 = { isa = PBXCopyFilesBuildPhase; buildActionMask = 2147483647; dstPath = ""; dstSubfolderSpec = 13; files = (000000000000000000000023); name = "Embed App Extensions"; runOnlyForDeploymentPostprocessing = 0; };
+000000000000000000000035 = { isa = PBXContainerItemProxy; containerPortal = 000000000000000000000001; proxyType = 1; remoteGlobalIDString = 00000000000000000000003D; remoteInfo = TalentKwaraShare; };
+000000000000000000000036 = { isa = PBXTargetDependency; target = 00000000000000000000003D; targetProxy = 000000000000000000000035; };
+00000000000000000000003C = { isa = PBXNativeTarget; buildConfigurationList = 000000000000000000000047; buildPhases = (000000000000000000000032,000000000000000000000034); buildRules = (); dependencies = (000000000000000000000036); name = TalentKwara; productName = TalentKwara; productReference = 000000000000000000000014; productType = "com.apple.product-type.application"; };
+00000000000000000000003D = { isa = PBXNativeTarget; buildConfigurationList = 000000000000000000000048; buildPhases = (000000000000000000000033); buildRules = (); dependencies = (); name = TalentKwaraShare; productName = TalentKwaraShare; productReference = 000000000000000000000015; productType = "com.apple.product-type.app-extension"; };
+000000000000000000000050 = { isa = XCBuildConfiguration; buildSettings = {SDKROOT = iphoneos; IPHONEOS_DEPLOYMENT_TARGET = 17.0; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = "1,2"; CODE_SIGN_STYLE = Automatic;}; name = Debug; };
+000000000000000000000051 = { isa = XCBuildConfiguration; buildSettings = {SDKROOT = iphoneos; IPHONEOS_DEPLOYMENT_TARGET = 17.0; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = "1,2"; CODE_SIGN_STYLE = Automatic;}; name = Release; };
+000000000000000000000052 = { isa = XCBuildConfiguration; buildSettings = {PRODUCT_BUNDLE_IDENTIFIER = ng.talentkwara.career; PRODUCT_NAME = "$(TARGET_NAME)"; INFOPLIST_FILE = TalentKwara/Info.plist; CODE_SIGN_ENTITLEMENTS = TalentKwara.entitlements; TALENTKWARA_BASE_URL = ""; SWIFT_EMIT_LOC_STRINGS = YES;}; name = Debug; };
+000000000000000000000053 = { isa = XCBuildConfiguration; buildSettings = {PRODUCT_BUNDLE_IDENTIFIER = ng.talentkwara.career; PRODUCT_NAME = "$(TARGET_NAME)"; INFOPLIST_FILE = TalentKwara/Info.plist; CODE_SIGN_ENTITLEMENTS = TalentKwara.entitlements; TALENTKWARA_BASE_URL = ""; SWIFT_EMIT_LOC_STRINGS = YES;}; name = Release; };
+000000000000000000000054 = { isa = XCBuildConfiguration; buildSettings = {PRODUCT_BUNDLE_IDENTIFIER = ng.talentkwara.career.share; PRODUCT_NAME = "$(TARGET_NAME)"; INFOPLIST_FILE = ShareExtension/Info.plist; CODE_SIGN_ENTITLEMENTS = TalentKwara.entitlements; APPLICATION_EXTENSION_API_ONLY = YES; SKIP_INSTALL = YES;}; name = Debug; };
+000000000000000000000055 = { isa = XCBuildConfiguration; buildSettings = {PRODUCT_BUNDLE_IDENTIFIER = ng.talentkwara.career.share; PRODUCT_NAME = "$(TARGET_NAME)"; INFOPLIST_FILE = ShareExtension/Info.plist; CODE_SIGN_ENTITLEMENTS = TalentKwara.entitlements; APPLICATION_EXTENSION_API_ONLY = YES; SKIP_INSTALL = YES;}; name = Release; };
+000000000000000000000046 = { isa = XCConfigurationList; buildConfigurations = (000000000000000000000050,000000000000000000000051); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+000000000000000000000047 = { isa = XCConfigurationList; buildConfigurations = (000000000000000000000052,000000000000000000000053); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+000000000000000000000048 = { isa = XCConfigurationList; buildConfigurations = (000000000000000000000054,000000000000000000000055); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+000000000000000000000001 = { isa = PBXProject; attributes = { LastUpgradeCheck = 1600; }; buildConfigurationList = 000000000000000000000046; compatibilityVersion = "Xcode 14.0"; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en,Base); mainGroup = 000000000000000000000028; productRefGroup = 000000000000000000000029; projectDirPath = ""; projectRoot = ""; targets = (00000000000000000000003C,00000000000000000000003D); };
+}; rootObject = 000000000000000000000001; }
