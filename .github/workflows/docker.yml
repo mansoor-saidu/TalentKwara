@@ -40,11 +40,11 @@ jobs:
           docker run --detach --name talentkwara-ci \
             --publish 127.0.0.1:3015:3000 \
             talentkwara:ci
-          curl --fail --silent --show-error --retry 20 --retry-connrefused --retry-delay 2 \
+          curl --fail --silent --show-error --retry 20 --retry-all-errors --retry-delay 2 --retry-max-time 60 --max-time 5 \
             http://127.0.0.1:3015/manifest.webmanifest > /tmp/manifest.json
           curl --fail --silent --show-error \
             http://127.0.0.1:3015/api/workspace > /tmp/workspace.json
-          node -e 'const fs = require("node:fs"); const manifest = JSON.parse(fs.readFileSync("/tmp/manifest.json")); const workspace = JSON.parse(fs.readFileSync("/tmp/workspace.json")); if (manifest.name !== "TalentKwara" || !workspace.profile) process.exit(1);'
+          node -e 'const fs = require("node:fs"); const manifest = JSON.parse(fs.readFileSync("/tmp/manifest.json")); const workspace = JSON.parse(fs.readFileSync("/tmp/workspace.json")); if (manifest.short_name !== "TalentKwara" || !workspace.profile) process.exit(1);'
           test "$(docker exec talentkwara-ci id -u)" != "0"
           docker exec talentkwara-ci test -d /app/data
       - name: Container logs
